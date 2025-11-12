@@ -1,0 +1,144 @@
+from PyQt6.QtWidgets import (
+    QMainWindow,
+    QApplication,
+    QMenu,
+    QWidget,
+    QHBoxLayout,
+    QFrame,
+    QSplitter,
+    QStatusBar,
+)
+from PyQt6.QtGui import QAction
+from PyQt6.QtCore import Qt
+
+
+class MainWindow(QMainWindow):
+    """GUI class for the main window of the application."""
+
+    # Public:
+    def __init__(
+        self,
+    ) -> None:
+        """Initialize the main window object."""
+        super().__init__()
+        self.__setup_window_basics()
+        self.__build_layout()
+
+    def show_window(self) -> None:
+        """Show the window."""
+        self.show()
+
+    def center_screen(self) -> None:
+        """Center the window on the primary screen."""
+        frame_geometry = self.frameGeometry()
+        screen_geometry = QApplication.primaryScreen().availableGeometry()
+        center_point = screen_geometry.center()
+        frame_geometry.moveCenter(center_point)
+        self.move(frame_geometry.topLeft())
+
+    # Private
+    def __setup_window_basics(self) -> None:
+        """Configure fundamental window properties."""
+        self.setWindowTitle(f"Denoise Laboratory")
+        self.resize(1600, 900)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+
+    def __build_layout(self) -> None:
+        """Assemble the window layout."""
+        self.__build_central_layout()
+        self.__build_menubar()
+        self.__build_footer()
+
+    def __build_menubar(self) -> None:
+        """Build a menu bar for the window."""
+        menubar = self.menuBar()
+        menubar.setObjectName("menubar")
+
+        file_menu = QMenu("&File", self)
+        load_file = QAction("&Load file", self)
+        load_file.setStatusTip("Loading file")
+        file_menu.addAction(load_file)
+        save_file = QAction("&Save file", self)
+        save_file.setStatusTip("Saving file")
+        file_menu.addAction(save_file)
+        menubar.addMenu(file_menu)
+
+        menubar.addSeparator()
+
+        filter_menu = QMenu("&Filter", self)
+        show_waveform = QAction("&Show waveform", self)
+        show_waveform.setStatusTip("Showing waveform")
+        filter_menu.addAction(show_waveform)
+        show_spectrogram = QAction("&Show spectrogram", self)
+        show_spectrogram.setStatusTip("Showing waveform")
+        filter_menu.addAction(show_spectrogram)
+        menubar.addMenu(filter_menu)
+
+    def __build_central_layout(self) -> None:
+        """Create the main layout for the main window."""
+        central_widget = QWidget(self)
+        central_layout = QHBoxLayout(central_widget)
+        central_layout.setContentsMargins(0, 0, 0, 0)
+        central_layout.setSpacing(0)
+
+        main_splitter = QSplitter(Qt.Orientation.Horizontal, central_widget)
+
+        left_panel = QFrame(main_splitter)
+        left_panel.setObjectName("leftPanel")
+        left_panel.setFrameShape(QFrame.Shape.StyledPanel)
+
+        right_splitter = QSplitter(Qt.Orientation.Vertical, main_splitter)
+
+        upper_panel = QFrame(right_splitter)
+        upper_panel.setObjectName("upperPanel")
+        upper_panel.setFrameShape(QFrame.Shape.StyledPanel)
+
+        lower_panel = QFrame(right_splitter)
+        lower_panel.setObjectName("lowerPanel")
+        lower_panel.setFrameShape(QFrame.Shape.StyledPanel)
+
+        main_splitter.setSizes([1, 4])
+        right_splitter.setSizes([1, 1])
+
+        central_layout.addWidget(main_splitter)
+        self.setCentralWidget(central_widget)
+
+        self.__apply_style_palette()
+
+    def __build_footer(self) -> None:
+        """Build footer for the main window."""
+        status_bar = QStatusBar(self)
+        status_bar.setObjectName("status_bar")
+        self.setStatusBar(status_bar)
+
+    def __apply_style_palette(self) -> None:
+        """Apply a gray color palette to the layout placeholders."""
+        self.setStyleSheet(
+            """
+            QMainWindow {
+                background-color: #1e1e1e;
+            }
+            #menubar {
+                background-color: #3a3a3a;
+                border-bottom: 1px solid #3d3d3d;
+            }
+            #leftPanel {
+                background-color: #2a2a2a;
+            }
+            #upperPanel {
+                background-color: #333333;
+                border-bottom: 1px solid #3d3d3d;
+            }
+            #lowerPanel {
+                background-color: #2f2f2f;
+                border-top: 1px solid #3d3d3d;
+            }
+            #status_bar {
+                background-color: #3a3a3a;
+                border-bottom: 1px solid #3d3d3d;
+            }
+            QSplitter::handle {
+                background-color: #454545;
+            }
+            """
+        )
