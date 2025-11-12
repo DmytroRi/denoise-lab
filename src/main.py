@@ -16,6 +16,10 @@
 
 import logging
 
+from PyQt6.QtWidgets import QApplication
+
+from gui.main_window import MainWindow
+
 logger = logging.getLogger(__name__)
 
 
@@ -24,10 +28,11 @@ def main():
 
     logger.info("Launching GUI")
     try:
-        # app = GUI.QApplication([])
-
+        app = QApplication([])
+        main_window = MainWindow()
+        main_window.show_window()
         logger.info("Entering Qt event loop")
-        # app.exec()  # Start the application event loop
+        app.exec()  # Start the application event loop
         logger.info("Application shutdown")
     except Exception:
         logger.exception("Fatal error while running the application")
