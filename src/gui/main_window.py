@@ -6,6 +6,7 @@ from PyQt6.QtWidgets import (
     QHBoxLayout,
     QFrame,
     QSplitter,
+    QStatusBar,
 )
 from PyQt6.QtGui import QAction
 from PyQt6.QtCore import Qt
@@ -46,6 +47,7 @@ class MainWindow(QMainWindow):
         """Assemble the window layout."""
         self.__build_central_layout()
         self.__build_menubar()
+        self.__build_footer()
 
     def __build_menubar(self) -> None:
         """Build a menu bar for the window."""
@@ -103,6 +105,12 @@ class MainWindow(QMainWindow):
 
         self.__apply_style_palette()
 
+    def __build_footer(self) -> None:
+        """Build footer for the main window."""
+        status_bar = QStatusBar(self)
+        status_bar.setObjectName("status_bar")
+        self.setStatusBar(status_bar)
+
     def __apply_style_palette(self) -> None:
         """Apply a gray color palette to the layout placeholders."""
         self.setStyleSheet(
@@ -124,6 +132,10 @@ class MainWindow(QMainWindow):
             #lowerPanel {
                 background-color: #2f2f2f;
                 border-top: 1px solid #3d3d3d;
+            }
+            #status_bar {
+                background-color: #3a3a3a;
+                border-bottom: 1px solid #3d3d3d;
             }
             QSplitter::handle {
                 background-color: #454545;
