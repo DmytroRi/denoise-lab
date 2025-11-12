@@ -2,6 +2,10 @@ from PyQt6.QtWidgets import (
     QMainWindow,
     QApplication,
     QMenu,
+    QWidget,
+    QHBoxLayout,
+    QFrame,
+    QSplitter,
 )
 from PyQt6.QtGui import QAction
 from PyQt6.QtCore import Qt
@@ -40,11 +44,13 @@ class MainWindow(QMainWindow):
 
     def __build_layout(self) -> None:
         """Assemble the window layout."""
+        self.__build_central_layout()
         self.__build_menubar()
 
     def __build_menubar(self) -> None:
         """Build a menu bar for the window."""
         menubar = self.menuBar()
+        menubar.setObjectName("menubar")
 
         file_menu = QMenu("&File", self)
         load_file = QAction("&Load file", self)
@@ -65,3 +71,62 @@ class MainWindow(QMainWindow):
         show_spectrogram.setStatusTip("Showing waveform")
         filter_menu.addAction(show_spectrogram)
         menubar.addMenu(filter_menu)
+
+    def __build_central_layout(self) -> None:
+        """Create the main layout for the main window."""
+        central_widget = QWidget(self)
+        central_layout = QHBoxLayout(central_widget)
+        central_layout.setContentsMargins(0, 0, 0, 0)
+        central_layout.setSpacing(0)
+
+        main_splitter = QSplitter(Qt.Orientation.Horizontal, central_widget)
+
+        left_panel = QFrame(main_splitter)
+        left_panel.setObjectName("leftPanel")
+        left_panel.setFrameShape(QFrame.Shape.StyledPanel)
+
+        right_splitter = QSplitter(Qt.Orientation.Vertical, main_splitter)
+
+        upper_panel = QFrame(right_splitter)
+        upper_panel.setObjectName("upperPanel")
+        upper_panel.setFrameShape(QFrame.Shape.StyledPanel)
+
+        lower_panel = QFrame(right_splitter)
+        lower_panel.setObjectName("lowerPanel")
+        lower_panel.setFrameShape(QFrame.Shape.StyledPanel)
+
+        main_splitter.setSizes([1, 4])
+        right_splitter.setSizes([1, 1])
+
+        central_layout.addWidget(main_splitter)
+        self.setCentralWidget(central_widget)
+
+        self.__apply_style_palette()
+
+    def __apply_style_palette(self) -> None:
+        """Apply a gray color palette to the layout placeholders."""
+        self.setStyleSheet(
+            """
+            QMainWindow {
+                background-color: #1e1e1e;
+            }
+            #menubar {
+                background-color: #3a3a3a;
+                border-bottom: 1px solid #3d3d3d;
+            }
+            #leftPanel {
+                background-color: #2a2a2a;
+            }
+            #upperPanel {
+                background-color: #333333;
+                border-bottom: 1px solid #3d3d3d;
+            }
+            #lowerPanel {
+                background-color: #2f2f2f;
+                border-top: 1px solid #3d3d3d;
+            }
+            QSplitter::handle {
+                background-color: #454545;
+            }
+            """
+        )
