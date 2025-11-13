@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from PyQt6.QtWidgets import (
     QMainWindow,
     QApplication,
@@ -7,9 +9,12 @@ from PyQt6.QtWidgets import (
     QFrame,
     QSplitter,
     QStatusBar,
+    QFileDialog,
 )
 from PyQt6.QtGui import QAction
 from PyQt6.QtCore import Qt
+
+from io.loader import AudioFileLoader
 
 
 class MainWindow(QMainWindow):
@@ -57,6 +62,7 @@ class MainWindow(QMainWindow):
         file_menu = QMenu("&File", self)
         load_file = QAction("&Load file", self)
         load_file.setStatusTip("Loading file")
+        load_file.triggered.connect(self.__handle_load_file)
         file_menu.addAction(load_file)
         save_file = QAction("&Save file", self)
         save_file.setStatusTip("Saving file")
@@ -67,10 +73,13 @@ class MainWindow(QMainWindow):
 
         filter_menu = QMenu("&Filter", self)
         show_waveform = QAction("&Show waveform", self)
-        show_waveform.setStatusTip("Showing waveform")
+        show_waveform.setStatusTip("Show waveform")
         filter_menu.addAction(show_waveform)
+        show_dft = QAction("&Show DFT", self)
+        show_dft.setStatusTip("Show DFT")
+        filter_menu.addAction(show_dft)
         show_spectrogram = QAction("&Show spectrogram", self)
-        show_spectrogram.setStatusTip("Showing waveform")
+        show_spectrogram.setStatusTip("Show spectrogram")
         filter_menu.addAction(show_spectrogram)
         menubar.addMenu(filter_menu)
 
@@ -142,3 +151,28 @@ class MainWindow(QMainWindow):
             }
             """
         )
+
+    def __handle_load_file(self) -> None:
+        """Open a dialog to select a WAV file and trigger loading."""
+        file_path, _ = QFileDialog.getOpenFileName(
+            self,
+            "Select WAV file",
+            "",
+            "Audio Files (*.wav)",
+        )
+
+        if not file_path:
+            self.__show_status_message("File load cancelled")
+            return
+
+        loader = AudioFileLoader(file_path)
+        if not loader.load():
+            self.__show_status_message("Failed to load the file")
+
+        self.__show_status_message(f"Selected file: {Path(file_path).name}")
+
+    def __show_status_message(self, message: str) -> None:
+        """Display a short-lived message in the status bar."""
+        status_bar = self.statusBar()
+        if status_bar is not None:
+            status_bar.showMessage(message, 5000)
