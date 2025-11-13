@@ -67,10 +67,13 @@ class MainWindow(QMainWindow):
 
         filter_menu = QMenu("&Filter", self)
         show_waveform = QAction("&Show waveform", self)
-        show_waveform.setStatusTip("Showing waveform")
+        show_waveform.setStatusTip("Show waveform")
         filter_menu.addAction(show_waveform)
+        show_dft = QAction("&Show DFT", self)
+        show_dft.setStatusTip("Show DFT")
+        filter_menu.addAction(show_dft)
         show_spectrogram = QAction("&Show spectrogram", self)
-        show_spectrogram.setStatusTip("Showing waveform")
+        show_spectrogram.setStatusTip("Show spectrogram")
         filter_menu.addAction(show_spectrogram)
         menubar.addMenu(filter_menu)
 
