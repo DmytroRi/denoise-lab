@@ -14,6 +14,8 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtGui import QAction
 from PyQt6.QtCore import Qt
 
+from io.loader import AudioFileLoader
+
 
 class MainWindow(QMainWindow):
     """GUI class for the main window of the application."""
@@ -162,6 +164,10 @@ class MainWindow(QMainWindow):
         if not file_path:
             self.__show_status_message("File load cancelled")
             return
+
+        loader = AudioFileLoader(file_path)
+        if not loader.load():
+            self.__show_status_message("Failed to load the file")
 
         self.__show_status_message(f"Selected file: {Path(file_path).name}")
 
