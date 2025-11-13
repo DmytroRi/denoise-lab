@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from PyQt6.QtWidgets import (
     QMainWindow,
     QApplication,
@@ -7,6 +9,7 @@ from PyQt6.QtWidgets import (
     QFrame,
     QSplitter,
     QStatusBar,
+    QFileDialog,
 )
 from PyQt6.QtGui import QAction
 from PyQt6.QtCore import Qt
@@ -57,6 +60,7 @@ class MainWindow(QMainWindow):
         file_menu = QMenu("&File", self)
         load_file = QAction("&Load file", self)
         load_file.setStatusTip("Loading file")
+        load_file.triggered.connect(self.__handle_load_file)
         file_menu.addAction(load_file)
         save_file = QAction("&Save file", self)
         save_file.setStatusTip("Saving file")
@@ -145,3 +149,24 @@ class MainWindow(QMainWindow):
             }
             """
         )
+
+    def __handle_load_file(self) -> None:
+        """Open a dialog to select a WAV file and trigger loading."""
+        file_path, _ = QFileDialog.getOpenFileName(
+            self,
+            "Select WAV file",
+            "",
+            "Audio Files (*.wav)",
+        )
+
+        if not file_path:
+            self.__show_status_message("File load cancelled")
+            return
+
+        self.__show_status_message(f"Selected file: {Path(file_path).name}")
+
+    def __show_status_message(self, message: str) -> None:
+        """Display a short-lived message in the status bar."""
+        status_bar = self.statusBar()
+        if status_bar is not None:
+            status_bar.showMessage(message, 5000)
