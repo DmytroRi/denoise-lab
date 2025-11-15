@@ -27,7 +27,7 @@ class AudioFileLoader:
 
     def get_signal_props(
         self,
-    ) -> Tuple[float | None, int | None, float | None]:
+    ) -> Tuple[str | None, float | None, int | None, float | None]:
         """Get signal's properties."""
         if (
             not self.__signal_len
@@ -35,7 +35,12 @@ class AudioFileLoader:
             or not self.__sample_duration
         ):
             return None, None, None
-        return self.__signal_len, self.__samples_num, self.__sample_duration
+        return (
+            self.__name,
+            self.__signal_len,
+            self.__samples_num,
+            self.__sample_duration,
+        )
 
     def get_loaded_signal(
         self,
