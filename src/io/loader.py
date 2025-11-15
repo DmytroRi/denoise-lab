@@ -10,15 +10,16 @@ import numpy as np
 class AudioFileLoader:
     """Class for loading audio files via librosa."""
 
-    def __init__(self, path: Path) -> None:
+    def __init__(self) -> None:
         """Create an instance of the class."""
-        self.__path: str = str(path)
+        self.__name: str = None  # name of audio file
         self.__signal = None  # loaded signal
         self.__sr = None  # sample rate of the loaded signal
 
-    def load(self) -> bool:
+    def load(self, path: Path) -> bool:
         """Load the given audio file."""
-        self.__signal, self.__sr = librosa.load(self.__path)
+        self.__name = path.name
+        self.__signal, self.__sr = librosa.load(path)
         if self.__signal is None:
             return False
         self.__calculate_signal_props()

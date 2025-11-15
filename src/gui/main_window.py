@@ -27,6 +27,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.__setup_window_basics()
         self.__build_layout()
+        self.__loader = AudioFileLoader()
 
     def show_window(self) -> None:
         """Show the window."""
@@ -164,8 +165,7 @@ class MainWindow(QMainWindow):
             self.__show_status_message("File load cancelled")
             return
 
-        loader = AudioFileLoader(file_path)
-        if not loader.load():
+        if not self.__loader.load(file_path):
             self.__show_status_message("Failed to load the file")
 
         self.__show_status_message(f"Selected file: {Path(file_path).name}")
