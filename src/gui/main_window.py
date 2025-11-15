@@ -1,20 +1,23 @@
 from pathlib import Path
 
-from PyQt6.QtWidgets import (
-    QMainWindow,
-    QApplication,
-    QMenu,
-    QWidget,
-    QHBoxLayout,
-    QFrame,
-    QSplitter,
-    QStatusBar,
-    QFileDialog,
-)
-from PyQt6.QtGui import QAction
 from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QAction
+from PyQt6.QtWidgets import (
+    QApplication,
+    QFileDialog,
+    QFormLayout,
+    QFrame,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QMainWindow,
+    QMenu,
+    QStatusBar,
+    QVBoxLayout,
+    QWidget,
+)
 
-from io.loader import AudioFileLoader
+from src.io import AudioFileLoader
 
 
 class MainWindow(QMainWindow):
@@ -26,6 +29,7 @@ class MainWindow(QMainWindow):
     ) -> None:
         """Initialize the main window object."""
         super().__init__()
+        self.__loader = AudioFileLoader()
         self.__setup_window_basics()
         self.__build_layout()
 
@@ -61,11 +65,11 @@ class MainWindow(QMainWindow):
 
         file_menu = QMenu("&File", self)
         load_file = QAction("&Load file", self)
-        load_file.setStatusTip("Loading file")
+        load_file.setStatusTip("Load file")
         load_file.triggered.connect(self.__handle_load_file)
         file_menu.addAction(load_file)
         save_file = QAction("&Save file", self)
-        save_file.setStatusTip("Saving file")
+        save_file.setStatusTip("Save file")
         file_menu.addAction(save_file)
         menubar.addMenu(file_menu)
 
@@ -90,29 +94,65 @@ class MainWindow(QMainWindow):
         central_layout.setContentsMargins(0, 0, 0, 0)
         central_layout.setSpacing(0)
 
-        main_splitter = QSplitter(Qt.Orientation.Horizontal, central_widget)
-
-        left_panel = QFrame(main_splitter)
+        left_panel = QFrame(central_widget)
         left_panel.setObjectName("leftPanel")
         left_panel.setFrameShape(QFrame.Shape.StyledPanel)
+        left_panel.setFixedWidth(360)
+        self.__build_left_panel(left_panel)
 
-        right_splitter = QSplitter(Qt.Orientation.Vertical, main_splitter)
+        right_panel = QFrame(central_widget)
+        right_panel_layout = QVBoxLayout(right_panel)
+        right_panel_layout.setContentsMargins(0, 0, 0, 0)
+        right_panel_layout.setSpacing(0)
 
-        upper_panel = QFrame(right_splitter)
+        upper_panel = QFrame(right_panel)
         upper_panel.setObjectName("upperPanel")
         upper_panel.setFrameShape(QFrame.Shape.StyledPanel)
 
-        lower_panel = QFrame(right_splitter)
+        lower_panel = QFrame(right_panel)
         lower_panel.setObjectName("lowerPanel")
         lower_panel.setFrameShape(QFrame.Shape.StyledPanel)
 
-        main_splitter.setSizes([1, 4])
-        right_splitter.setSizes([1, 1])
+        right_panel_layout.addWidget(upper_panel, stretch=1)
+        right_panel_layout.addWidget(lower_panel, stretch=1)
 
-        central_layout.addWidget(main_splitter)
+        central_layout.addWidget(left_panel)
+        central_layout.addWidget(right_panel)
+        central_layout.setStretch(0, 1)
+        central_layout.setStretch(1, 3)
         self.setCentralWidget(central_widget)
 
         self.__apply_style_palette()
+
+    def __build_left_panel(self, left_panel: QFrame) -> None:
+        """Assemble the widgets for the left-hand panel."""
+        layout = QVBoxLayout(left_panel)
+        layout.setContentsMargins(16, 16, 16, 16)
+        layout.setSpacing(16)
+
+        info_group = QGroupBox("Signal information", left_panel)
+        info_group.setObjectName("signalInfoGroup")
+        info_layout = QFormLayout(info_group)
+        info_layout.setContentsMargins(12, 12, 12, 12)
+        info_layout.setSpacing(8)
+
+        self.__signal_info_labels: dict[str, QLabel] = {}
+        info_fields = (
+            ("name", "File name"),
+            ("length", "Signal length"),
+            ("samples", "Number of samples"),
+            ("sample_duration", "Sample duration"),
+        )
+        for key, label_text in info_fields:
+            label = QLabel(f"{label_text}:")
+            value_label = QLabel("-")
+            value_label.setAlignment(Qt.AlignmentFlag.AlignRight)
+            info_layout.addRow(label, value_label)
+            self.__signal_info_labels[key] = value_label
+
+        layout.addWidget(info_group)
+        layout.addStretch(1)
+        self.__update_signal_info()
 
     def __build_footer(self) -> None:
         """Build footer for the main window."""
@@ -146,9 +186,6 @@ class MainWindow(QMainWindow):
                 background-color: #3a3a3a;
                 border-bottom: 1px solid #3d3d3d;
             }
-            QSplitter::handle {
-                background-color: #454545;
-            }
             """
         )
 
@@ -165,14 +202,40 @@ class MainWindow(QMainWindow):
             self.__show_status_message("File load cancelled")
             return
 
-        loader = AudioFileLoader(file_path)
-        if not loader.load():
+        if not self.__loader.load(file_path):
             self.__show_status_message("Failed to load the file")
+            return
 
         self.__show_status_message(f"Selected file: {Path(file_path).name}")
+        self.__update_signal_info()
 
     def __show_status_message(self, message: str) -> None:
         """Display a short-lived message in the status bar."""
         status_bar = self.statusBar()
         if status_bar is not None:
             status_bar.showMessage(message, 5000)
+
+    def __update_signal_info(self) -> None:
+        """Refresh the signal info labels using the loader data."""
+        if not hasattr(self, "_MainWindow__signal_info_labels"):
+            return
+
+        props = self.__loader.get_signal_props()
+        if props is None:
+            props = (None, None, None, None)
+
+        name, length, samples, sample_duration = props
+
+        display_values = {
+            "name": name or "-",
+            "length": f"{length:.3f} s" if length is not None else "-",
+            "samples": f"{samples:,}" if samples is not None else "-",
+            "sample_duration": (
+                f"{sample_duration:.6f} s" if sample_duration is not None else "-"
+            ),
+        }
+
+        for key, value in display_values.items():
+            label = self.__signal_info_labels.get(key)
+            if label is not None:
+                label.setText(value)
