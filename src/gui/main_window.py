@@ -29,9 +29,9 @@ class MainWindow(QMainWindow):
     ) -> None:
         """Initialize the main window object."""
         super().__init__()
+        self.__loader = AudioFileLoader()
         self.__setup_window_basics()
         self.__build_layout()
-        self.__loader = AudioFileLoader()
 
     def show_window(self) -> None:
         """Show the window."""
@@ -152,7 +152,7 @@ class MainWindow(QMainWindow):
 
         layout.addWidget(info_group)
         layout.addStretch(1)
-        # self.__update_signal_info()
+        self.__update_signal_info()
 
     def __build_footer(self) -> None:
         """Build footer for the main window."""
@@ -204,11 +204,38 @@ class MainWindow(QMainWindow):
 
         if not self.__loader.load(file_path):
             self.__show_status_message("Failed to load the file")
+            return
 
         self.__show_status_message(f"Selected file: {Path(file_path).name}")
+        self.__update_signal_info()
 
     def __show_status_message(self, message: str) -> None:
         """Display a short-lived message in the status bar."""
         status_bar = self.statusBar()
         if status_bar is not None:
             status_bar.showMessage(message, 5000)
+
+    def __update_signal_info(self) -> None:
+        """Refresh the signal info labels using the loader data."""
+        if not hasattr(self, "_MainWindow__signal_info_labels"):
+            return
+
+        props = self.__loader.get_signal_props()
+        if props is None:
+            props = (None, None, None, None)
+
+        name, length, samples, sample_duration = props
+
+        display_values = {
+            "name": name or "-",
+            "length": f"{length:.3f} s" if length is not None else "-",
+            "samples": f"{samples:,}" if samples is not None else "-",
+            "sample_duration": (
+                f"{sample_duration:.6f} s" if sample_duration is not None else "-"
+            ),
+        }
+
+        for key, value in display_values.items():
+            label = self.__signal_info_labels.get(key)
+            if label is not None:
+                label.setText(value)
