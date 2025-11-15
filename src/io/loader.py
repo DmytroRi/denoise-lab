@@ -12,12 +12,16 @@ class AudioFileLoader:
 
     def __init__(self) -> None:
         """Create an instance of the class."""
-        self.__name: str = None  # name of audio file
+        self.__name: str | None = None  # name of audio file
         self.__signal = None  # loaded signal
         self.__sr = None  # sample rate of the loaded signal
+        self.__signal_len: float | None = None  # signal length
+        self.__samples_num: int | None = None  # amount of samples
+        self.__sample_duration: float | None = None  # duration of a sample
 
-    def load(self, path: Path) -> bool:
+    def load(self, path: Path | str) -> bool:
         """Load the given audio file."""
+        path = Path(path)
         self.__name = path.name
         self.__signal, self.__sr = librosa.load(path)
         if self.__signal is None:
@@ -29,12 +33,6 @@ class AudioFileLoader:
         self,
     ) -> Tuple[str | None, float | None, int | None, float | None]:
         """Get signal's properties."""
-        if (
-            not self.__signal_len
-            or not self.__samples_num
-            or not self.__sample_duration
-        ):
-            return None, None, None
         return (
             self.__name,
             self.__signal_len,
