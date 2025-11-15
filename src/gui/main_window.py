@@ -1,20 +1,19 @@
+from io.loader import AudioFileLoader
 from pathlib import Path
 
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import (
-    QMainWindow,
     QApplication,
-    QMenu,
-    QWidget,
-    QHBoxLayout,
+    QFileDialog,
     QFrame,
+    QHBoxLayout,
+    QMainWindow,
+    QMenu,
     QSplitter,
     QStatusBar,
-    QFileDialog,
+    QWidget,
 )
-from PyQt6.QtGui import QAction
-from PyQt6.QtCore import Qt
-
-from io.loader import AudioFileLoader
 
 
 class MainWindow(QMainWindow):
