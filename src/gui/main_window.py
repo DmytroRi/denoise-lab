@@ -1,4 +1,3 @@
-from src.io import AudioFileLoader
 from pathlib import Path
 
 from PyQt6.QtCore import Qt
@@ -14,6 +13,8 @@ from PyQt6.QtWidgets import (
     QStatusBar,
     QWidget,
 )
+
+from src.io import AudioFileLoader
 
 
 class MainWindow(QMainWindow):
