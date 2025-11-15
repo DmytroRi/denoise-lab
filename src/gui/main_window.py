@@ -1,4 +1,4 @@
-from io.loader import AudioFileLoader
+from src.io import AudioFileLoader
 from pathlib import Path
 
 from PyQt6.QtCore import Qt

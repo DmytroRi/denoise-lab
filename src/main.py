@@ -16,7 +16,7 @@
 
 import logging
 
-from gui.main_window import MainWindow, QApplication
+from src.gui import MainWindow, QApplication
 
 logger = logging.getLogger(__name__)
 
