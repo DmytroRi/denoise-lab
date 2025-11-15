@@ -9,8 +9,8 @@ from PyQt6.QtWidgets import (
     QHBoxLayout,
     QMainWindow,
     QMenu,
-    QSplitter,
     QStatusBar,
+    QVBoxLayout,
     QWidget,
 )
 
@@ -91,26 +91,31 @@ class MainWindow(QMainWindow):
         central_layout.setContentsMargins(0, 0, 0, 0)
         central_layout.setSpacing(0)
 
-        main_splitter = QSplitter(Qt.Orientation.Horizontal, central_widget)
-
-        left_panel = QFrame(main_splitter)
+        left_panel = QFrame(central_widget)
         left_panel.setObjectName("leftPanel")
         left_panel.setFrameShape(QFrame.Shape.StyledPanel)
+        left_panel.setFixedWidth(360)
 
-        right_splitter = QSplitter(Qt.Orientation.Vertical, main_splitter)
+        right_panel = QFrame(central_widget)
+        right_panel_layout = QVBoxLayout(right_panel)
+        right_panel_layout.setContentsMargins(0, 0, 0, 0)
+        right_panel_layout.setSpacing(0)
 
-        upper_panel = QFrame(right_splitter)
+        upper_panel = QFrame(right_panel)
         upper_panel.setObjectName("upperPanel")
         upper_panel.setFrameShape(QFrame.Shape.StyledPanel)
 
-        lower_panel = QFrame(right_splitter)
+        lower_panel = QFrame(right_panel)
         lower_panel.setObjectName("lowerPanel")
         lower_panel.setFrameShape(QFrame.Shape.StyledPanel)
 
-        main_splitter.setSizes([1, 4])
-        right_splitter.setSizes([1, 1])
+        right_panel_layout.addWidget(upper_panel, stretch=1)
+        right_panel_layout.addWidget(lower_panel, stretch=1)
 
-        central_layout.addWidget(main_splitter)
+        central_layout.addWidget(left_panel)
+        central_layout.addWidget(right_panel)
+        central_layout.setStretch(0, 1)
+        central_layout.setStretch(1, 3)
         self.setCentralWidget(central_widget)
 
         self.__apply_style_palette()
@@ -146,9 +151,6 @@ class MainWindow(QMainWindow):
             #status_bar {
                 background-color: #3a3a3a;
                 border-bottom: 1px solid #3d3d3d;
-            }
-            QSplitter::handle {
-                background-color: #454545;
             }
             """
         )
