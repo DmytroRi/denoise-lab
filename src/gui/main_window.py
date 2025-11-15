@@ -5,8 +5,11 @@ from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import (
     QApplication,
     QFileDialog,
+    QFormLayout,
     QFrame,
+    QGroupBox,
     QHBoxLayout,
+    QLabel,
     QMainWindow,
     QMenu,
     QStatusBar,
@@ -62,11 +65,11 @@ class MainWindow(QMainWindow):
 
         file_menu = QMenu("&File", self)
         load_file = QAction("&Load file", self)
-        load_file.setStatusTip("Loading file")
+        load_file.setStatusTip("Load file")
         load_file.triggered.connect(self.__handle_load_file)
         file_menu.addAction(load_file)
         save_file = QAction("&Save file", self)
-        save_file.setStatusTip("Saving file")
+        save_file.setStatusTip("Save file")
         file_menu.addAction(save_file)
         menubar.addMenu(file_menu)
 
@@ -95,6 +98,7 @@ class MainWindow(QMainWindow):
         left_panel.setObjectName("leftPanel")
         left_panel.setFrameShape(QFrame.Shape.StyledPanel)
         left_panel.setFixedWidth(360)
+        self.__build_left_panel(left_panel)
 
         right_panel = QFrame(central_widget)
         right_panel_layout = QVBoxLayout(right_panel)
@@ -119,6 +123,36 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central_widget)
 
         self.__apply_style_palette()
+
+    def __build_left_panel(self, left_panel: QFrame) -> None:
+        """Assemble the widgets for the left-hand panel."""
+        layout = QVBoxLayout(left_panel)
+        layout.setContentsMargins(16, 16, 16, 16)
+        layout.setSpacing(16)
+
+        info_group = QGroupBox("Signal information", left_panel)
+        info_group.setObjectName("signalInfoGroup")
+        info_layout = QFormLayout(info_group)
+        info_layout.setContentsMargins(12, 12, 12, 12)
+        info_layout.setSpacing(8)
+
+        self.__signal_info_labels: dict[str, QLabel] = {}
+        info_fields = (
+            ("name", "File name"),
+            ("length", "Signal length"),
+            ("samples", "Number of samples"),
+            ("sample_duration", "Sample duration"),
+        )
+        for key, label_text in info_fields:
+            label = QLabel(f"{label_text}:")
+            value_label = QLabel("-")
+            value_label.setAlignment(Qt.AlignmentFlag.AlignRight)
+            info_layout.addRow(label, value_label)
+            self.__signal_info_labels[key] = value_label
+
+        layout.addWidget(info_group)
+        layout.addStretch(1)
+        # self.__update_signal_info()
 
     def __build_footer(self) -> None:
         """Build footer for the main window."""
