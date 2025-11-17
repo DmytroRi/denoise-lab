@@ -4,12 +4,14 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import (
     QApplication,
+    QComboBox,
     QFileDialog,
     QFormLayout,
     QFrame,
     QGroupBox,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QMainWindow,
     QMenu,
     QStatusBar,
@@ -154,6 +156,26 @@ class MainWindow(QMainWindow):
         bandpass_layout = QFormLayout(bandpass_group)
         bandpass_layout.setContentsMargins(12, 12, 12, 12)
         bandpass_layout.setSpacing(8)
+
+        low_cut_input = QLineEdit()
+        low_cut_input.setFixedWidth(64)
+        bandpass_layout.addRow(QLabel("Low Cut (Hz)"), low_cut_input)
+
+        high_cut_input = QLineEdit()
+        high_cut_input.setFixedWidth(64)
+        bandpass_layout.addRow(QLabel("High Cut (Hz)"), high_cut_input)
+
+        slope_dropdown = QComboBox()
+        slope_dropdown.addItems(["12", "24", "36", "48"])
+        slope_dropdown.setFixedWidth(64)
+        bandpass_layout.addRow(QLabel("Slope (dB/oct)"), slope_dropdown)
+
+        filter_type_dropdown = QComboBox()
+        filter_type_dropdown.addItems(
+            ["Butterworth", "Chebyshev I", "Chebyshev II", "Elliptic"]
+        )
+        filter_type_dropdown.setFixedWidth(104)
+        bandpass_layout.addRow(QLabel("Filter Type"), filter_type_dropdown)
 
         layout.addWidget(info_group)
         layout.addWidget(bandpass_group)
