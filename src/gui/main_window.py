@@ -150,7 +150,13 @@ class MainWindow(QMainWindow):
             info_layout.addRow(label, value_label)
             self.__signal_info_labels[key] = value_label
 
+        bandpass_group = QGroupBox("Bandpassfilter", left_panel)
+        bandpass_layout = QFormLayout(bandpass_group)
+        bandpass_layout.setContentsMargins(12, 12, 12, 12)
+        bandpass_layout.setSpacing(8)
+
         layout.addWidget(info_group)
+        layout.addWidget(bandpass_group)
         layout.addStretch(1)
         self.__update_signal_info()
 
