@@ -4,14 +4,17 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import (
     QApplication,
+    QComboBox,
     QFileDialog,
     QFormLayout,
     QFrame,
     QGroupBox,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QMainWindow,
     QMenu,
+    QPushButton,
     QStatusBar,
     QVBoxLayout,
     QWidget,
@@ -126,6 +129,14 @@ class MainWindow(QMainWindow):
 
     def __build_left_panel(self, left_panel: QFrame) -> None:
         """Assemble the widgets for the left-hand panel."""
+
+        def _right_aligned(widget) -> QHBoxLayout:
+            """Helping function for alignment."""
+            box = QHBoxLayout()
+            box.addStretch()
+            box.addWidget(widget)
+            return box
+
         layout = QVBoxLayout(left_panel)
         layout.setContentsMargins(16, 16, 16, 16)
         layout.setSpacing(16)
@@ -150,7 +161,53 @@ class MainWindow(QMainWindow):
             info_layout.addRow(label, value_label)
             self.__signal_info_labels[key] = value_label
 
+        bandpass_group = QGroupBox("Bandpassfilter", left_panel)
+        bandpass_layout = QFormLayout(bandpass_group)
+        bandpass_layout.setContentsMargins(12, 12, 12, 12)
+        bandpass_layout.setSpacing(8)
+
+        low_cut_input = QLineEdit()
+        low_cut_input.setFixedWidth(64)
+        bandpass_layout.addRow(
+            QLabel("Low Cut (Hz)"),
+            _right_aligned(low_cut_input),
+        )
+
+        high_cut_input = QLineEdit()
+        high_cut_input.setFixedWidth(64)
+        bandpass_layout.addRow(
+            QLabel("High Cut (Hz)"),
+            _right_aligned(high_cut_input),
+        )
+
+        slope_dropdown = QComboBox()
+        slope_dropdown.addItems(["12", "24", "36", "48"])
+        slope_dropdown.setFixedWidth(64)
+        bandpass_layout.addRow(
+            QLabel("Slope (dB/oct)"),
+            _right_aligned(slope_dropdown),
+        )
+
+        filter_type_dropdown = QComboBox()
+        filter_type_dropdown.addItems(
+            ["Butterworth", "Chebyshev I", "Chebyshev II", "Elliptic"]
+        )
+        filter_type_dropdown.setFixedWidth(100)
+        bandpass_layout.addRow(
+            QLabel("Filter Type"), _right_aligned(filter_type_dropdown)
+        )
+
+        apply_button = QPushButton("Apply")
+        apply_button.setFixedWidth(75)
+
+        button_row = QHBoxLayout()
+        button_row.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        button_row.addWidget(apply_button)
+
+        bandpass_layout.addRow(button_row)
+
         layout.addWidget(info_group)
+        layout.addWidget(bandpass_group)
         layout.addStretch(1)
         self.__update_signal_info()
 
