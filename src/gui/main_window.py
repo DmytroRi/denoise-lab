@@ -14,6 +14,7 @@ from PyQt6.QtWidgets import (
     QLineEdit,
     QMainWindow,
     QMenu,
+    QPushButton,
     QStatusBar,
     QVBoxLayout,
     QWidget,
@@ -176,6 +177,15 @@ class MainWindow(QMainWindow):
         )
         filter_type_dropdown.setFixedWidth(104)
         bandpass_layout.addRow(QLabel("Filter Type"), filter_type_dropdown)
+
+        apply_button = QPushButton("Apply")
+        apply_button.setFixedWidth(100)
+
+        button_row = QHBoxLayout()
+        button_row.addStretch()
+        button_row.addWidget(apply_button)
+
+        bandpass_layout.addRow(button_row)
 
         layout.addWidget(info_group)
         layout.addWidget(bandpass_group)
