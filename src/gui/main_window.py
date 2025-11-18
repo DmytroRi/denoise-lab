@@ -4,6 +4,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import (
     QApplication,
+    QCheckBox,
     QComboBox,
     QFileDialog,
     QFormLayout,
@@ -215,8 +216,45 @@ class MainWindow(QMainWindow):
 
         bandpass_layout.addRow(button_row)
 
+        notch_group = QGroupBox("Notch Filter", left_panel)
+        notch_layout = QFormLayout(notch_group)
+        notch_layout.setContentsMargins(12, 12, 12, 12)
+        notch_layout.setSpacing(8)
+
+        target_frequency = QLineEdit()
+        target_frequency.setText("50")
+        target_frequency.setFixedWidth(64)
+        notch_layout.addRow(
+            QLabel("Target Frequency (Hz)"),
+            _right_aligned(target_frequency),
+        )
+
+        bandwidth = QLineEdit()
+        bandwidth.setText("30")
+        bandwidth.setFixedWidth(64)
+        notch_layout.addRow(
+            QLabel("Bandwidth (Q-Factor)"),
+            _right_aligned(bandwidth),
+        )
+
+        zero_phase = QCheckBox()
+        zero_phase.setChecked(False)
+        notch_layout.addRow(
+            QLabel("Zero-Phase Mode"),
+            _right_aligned(zero_phase),
+        )
+
+        apply_button_notch = QPushButton("Apply")
+        apply_button_notch.setFixedWidth(75)
+
+        button_row_notch = QHBoxLayout()
+        button_row_notch.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        button_row_notch.addWidget(apply_button_notch)
+        notch_layout.addRow(button_row_notch)
+
         layout.addWidget(info_group)
         layout.addWidget(bandpass_group)
+        layout.addWidget(notch_group)
         layout.addStretch(1)
         self.__update_signal_info()
 
