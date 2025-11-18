@@ -181,8 +181,15 @@ class MainWindow(QMainWindow):
         )
 
         slope_dropdown = QComboBox()
-        slope_dropdown.addItems(["12", "24", "36", "48"])
-        slope_dropdown.setFixedWidth(64)
+        slope_dropdown.addItems(
+            [
+                "12 (gentle)",
+                "24 (medium)",
+                "36 (steep)",
+                "48 (very steep)",
+            ]
+        )
+        slope_dropdown.setFixedWidth(110)
         bandpass_layout.addRow(
             QLabel("Slope (dB/oct)"),
             _right_aligned(slope_dropdown),
@@ -192,7 +199,7 @@ class MainWindow(QMainWindow):
         filter_type_dropdown.addItems(
             ["Butterworth", "Chebyshev I", "Chebyshev II", "Elliptic"]
         )
-        filter_type_dropdown.setFixedWidth(100)
+        filter_type_dropdown.setFixedWidth(110)
         bandpass_layout.addRow(
             QLabel("Filter Type"), _right_aligned(filter_type_dropdown)
         )
