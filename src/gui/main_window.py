@@ -207,14 +207,14 @@ class MainWindow(QMainWindow):
             QLabel("Filter Type"), _right_aligned(filter_type_dropdown)
         )
 
-        apply_button = QPushButton("Apply")
-        apply_button.setFixedWidth(75)
+        apply_button_bandpass = QPushButton("Apply")
+        apply_button_bandpass.setFixedWidth(75)
 
-        button_row = QHBoxLayout()
-        button_row.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        button_row.addWidget(apply_button)
+        button_row_bandpass = QHBoxLayout()
+        button_row_bandpass.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        button_row_bandpass.addWidget(apply_button_bandpass)
 
-        bandpass_layout.addRow(button_row)
+        bandpass_layout.addRow(button_row_bandpass)
 
         notch_group = QGroupBox("Notch Filter", left_panel)
         notch_layout = QFormLayout(notch_group)
