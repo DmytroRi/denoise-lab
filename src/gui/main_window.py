@@ -4,6 +4,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import (
     QApplication,
+    QCheckBox,
     QComboBox,
     QFileDialog,
     QFormLayout,
@@ -161,12 +162,13 @@ class MainWindow(QMainWindow):
             info_layout.addRow(label, value_label)
             self.__signal_info_labels[key] = value_label
 
-        bandpass_group = QGroupBox("Bandpassfilter", left_panel)
+        bandpass_group = QGroupBox("Band-Pass Filter", left_panel)
         bandpass_layout = QFormLayout(bandpass_group)
         bandpass_layout.setContentsMargins(12, 12, 12, 12)
         bandpass_layout.setSpacing(8)
 
         low_cut_input = QLineEdit()
+        low_cut_input.setText("80")
         low_cut_input.setFixedWidth(64)
         bandpass_layout.addRow(
             QLabel("Low Cut (Hz)"),
@@ -174,6 +176,7 @@ class MainWindow(QMainWindow):
         )
 
         high_cut_input = QLineEdit()
+        high_cut_input.setText("8000")
         high_cut_input.setFixedWidth(64)
         bandpass_layout.addRow(
             QLabel("High Cut (Hz)"),
@@ -181,8 +184,15 @@ class MainWindow(QMainWindow):
         )
 
         slope_dropdown = QComboBox()
-        slope_dropdown.addItems(["12", "24", "36", "48"])
-        slope_dropdown.setFixedWidth(64)
+        slope_dropdown.addItems(
+            [
+                "12 (gentle)",
+                "24 (medium)",
+                "36 (steep)",
+                "48 (very steep)",
+            ]
+        )
+        slope_dropdown.setFixedWidth(110)
         bandpass_layout.addRow(
             QLabel("Slope (dB/oct)"),
             _right_aligned(slope_dropdown),
@@ -192,22 +202,59 @@ class MainWindow(QMainWindow):
         filter_type_dropdown.addItems(
             ["Butterworth", "Chebyshev I", "Chebyshev II", "Elliptic"]
         )
-        filter_type_dropdown.setFixedWidth(100)
+        filter_type_dropdown.setFixedWidth(110)
         bandpass_layout.addRow(
             QLabel("Filter Type"), _right_aligned(filter_type_dropdown)
         )
 
-        apply_button = QPushButton("Apply")
-        apply_button.setFixedWidth(75)
+        apply_button_bandpass = QPushButton("Apply")
+        apply_button_bandpass.setFixedWidth(75)
 
-        button_row = QHBoxLayout()
-        button_row.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        button_row.addWidget(apply_button)
+        button_row_bandpass = QHBoxLayout()
+        button_row_bandpass.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        button_row_bandpass.addWidget(apply_button_bandpass)
 
-        bandpass_layout.addRow(button_row)
+        bandpass_layout.addRow(button_row_bandpass)
+
+        notch_group = QGroupBox("Notch Filter", left_panel)
+        notch_layout = QFormLayout(notch_group)
+        notch_layout.setContentsMargins(12, 12, 12, 12)
+        notch_layout.setSpacing(8)
+
+        target_frequency = QLineEdit()
+        target_frequency.setText("50")
+        target_frequency.setFixedWidth(64)
+        notch_layout.addRow(
+            QLabel("Target Frequency (Hz)"),
+            _right_aligned(target_frequency),
+        )
+
+        bandwidth = QLineEdit()
+        bandwidth.setText("30")
+        bandwidth.setFixedWidth(64)
+        notch_layout.addRow(
+            QLabel("Bandwidth (Q-Factor)"),
+            _right_aligned(bandwidth),
+        )
+
+        zero_phase = QCheckBox()
+        zero_phase.setChecked(False)
+        notch_layout.addRow(
+            QLabel("Zero-Phase Mode"),
+            _right_aligned(zero_phase),
+        )
+
+        apply_button_notch = QPushButton("Apply")
+        apply_button_notch.setFixedWidth(75)
+
+        button_row_notch = QHBoxLayout()
+        button_row_notch.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        button_row_notch.addWidget(apply_button_notch)
+        notch_layout.addRow(button_row_notch)
 
         layout.addWidget(info_group)
         layout.addWidget(bandpass_group)
+        layout.addWidget(notch_group)
         layout.addStretch(1)
         self.__update_signal_info()
 
