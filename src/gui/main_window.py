@@ -1,5 +1,7 @@
 from pathlib import Path
 
+from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
+from matplotlib.figure import Figure
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import (
@@ -23,6 +25,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from src.audio import AudioGraphFactory
 from src.io import AudioFileLoader
 
 
@@ -36,6 +39,10 @@ class MainWindow(QMainWindow):
         """Initialize the main window object."""
         super().__init__()
         self.__loader = AudioFileLoader()
+        self.__graph_factory = AudioGraphFactory()
+        self.__waveform_canvas: FigureCanvas | None = None
+        self.__upper_panel_layout: QVBoxLayout | None = None
+        self.__upper_panel_placeholder: QLabel | None = None
         self.__setup_window_basics()
         self.__build_layout()
 
@@ -354,6 +361,11 @@ class MainWindow(QMainWindow):
         layout.addStretch(1)
         self.__update_signal_info()
 
+    def __set_upper_panel_placeholder_visible(self, visible: bool) -> None:
+        """Show or hide the placeholder label."""
+        if self.__upper_panel_placeholder is not None:
+            self.__upper_panel_placeholder.setVisible(visible)
+
     def __build_footer(self) -> None:
         """Build footer for the main window."""
         status_bar = QStatusBar(self)
@@ -414,10 +426,38 @@ class MainWindow(QMainWindow):
         status_bar = self.statusBar()
         if status_bar is not None:
             status_bar.showMessage(message, 5000)
-    
+
     def __handle_show_waveform(self) -> None:
         """Render the waveform when the menu action is triggered."""
-        pass
+        if not self.__display_waveform():
+            self.__show_status_message("Load a signal to display its waveform")
+
+    def __display_waveform(self) -> bool:
+        """Draw the waveform for the currently loaded signal."""
+        signal, sample_rate = self.__loader.get_loaded_signal()
+        if signal is None or sample_rate is None:
+            self.__set_upper_panel_placeholder_visible(True)
+            return False
+
+        figure = self.__graph_factory.build_waveform(signal, sample_rate)
+        self.__set_waveform_canvas(figure)
+        return True
+
+    def __set_waveform_canvas(self, figure: Figure) -> None:
+        """Attach the matplotlib canvas to the upper panel."""
+        if self.__upper_panel_layout is None:
+            return
+
+        if self.__waveform_canvas is not None:
+            self.__upper_panel_layout.removeWidget(self.__waveform_canvas)
+            self.__waveform_canvas.setParent(None)
+            self.__waveform_canvas.deleteLater()
+
+        canvas = FigureCanvas(figure)
+        canvas.setStyleSheet("background-color: transparent;")
+        self.__upper_panel_layout.addWidget(canvas)
+        self.__waveform_canvas = canvas
+        self.__set_upper_panel_placeholder_visible(False)
 
     def __update_signal_info(self) -> None:
         """Refresh the signal info labels using the loader data."""
