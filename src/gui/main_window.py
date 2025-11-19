@@ -420,6 +420,7 @@ class MainWindow(QMainWindow):
 
         self.__show_status_message(f"Selected file: {Path(file_path).name}")
         self.__update_signal_info()
+        self.__display_waveform()
 
     def __show_status_message(self, message: str) -> None:
         """Display a short-lived message in the status bar."""
