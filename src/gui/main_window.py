@@ -337,11 +337,19 @@ class MainWindow(QMainWindow):
         button_row_denoiser.addWidget(apply_button_denoiser)
         denoiser_layout.addRow(button_row_denoiser)
 
+        apply_all_button = QPushButton("Apply all")
+        apply_all_button.setFixedWidth(125)
+
+        reset_button = QPushButton("Reset")
+        reset_button.setFixedWidth(125)
+
         layout.addWidget(info_group)
         layout.addWidget(bandpass_group)
         layout.addWidget(notch_group)
         layout.addWidget(pqe_group)
         layout.addWidget(denoiser_group)
+        layout.addWidget(apply_all_button)
+        layout.addWidget(reset_button)
         layout.addStretch(1)
         self.__update_signal_info()
 
