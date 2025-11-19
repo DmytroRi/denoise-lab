@@ -252,9 +252,47 @@ class MainWindow(QMainWindow):
         button_row_notch.addWidget(apply_button_notch)
         notch_layout.addRow(button_row_notch)
 
+        pqe_group = QGroupBox("Parametric Equalizer", left_panel)
+        pqe_layout = QFormLayout(pqe_group)
+        pqe_layout.setContentsMargins(12, 12, 12, 12)
+        pqe_layout.setSpacing(8)
+
+        central_frequency = QLineEdit()
+        central_frequency.setText("0")
+        central_frequency.setFixedWidth(64)
+        pqe_layout.addRow(
+            QLabel("Target Frequency (Hz)"),
+            _right_aligned(central_frequency),
+        )
+
+        gain = QLineEdit()
+        gain.setText("0")
+        gain.setFixedWidth(64)
+        pqe_layout.addRow(
+            QLabel("Gain (dB)"),
+            _right_aligned(gain),
+        )
+
+        quality = QLineEdit()
+        quality.setText("0")
+        quality.setFixedWidth(64)
+        pqe_layout.addRow(
+            QLabel("Q-factor"),
+            _right_aligned(quality),
+        )
+
+        apply_button_pqe = QPushButton("Apply")
+        apply_button_pqe.setFixedWidth(75)
+
+        button_row_pqe = QHBoxLayout()
+        button_row_pqe.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        button_row_pqe.addWidget(apply_button_pqe)
+        pqe_layout.addRow(button_row_pqe)
+
         layout.addWidget(info_group)
         layout.addWidget(bandpass_group)
         layout.addWidget(notch_group)
+        layout.addWidget(pqe_group)
         layout.addStretch(1)
         self.__update_signal_info()
 
