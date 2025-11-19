@@ -16,6 +16,7 @@ from PyQt6.QtWidgets import (
     QMainWindow,
     QMenu,
     QPushButton,
+    QSlider,
     QStatusBar,
     QVBoxLayout,
     QWidget,
@@ -289,10 +290,35 @@ class MainWindow(QMainWindow):
         button_row_pqe.addWidget(apply_button_pqe)
         pqe_layout.addRow(button_row_pqe)
 
+        denoiser_group = QGroupBox("Parametric Equalizer", left_panel)
+        denoiser_layout = QFormLayout(denoiser_group)
+        denoiser_layout.setContentsMargins(12, 12, 12, 12)
+        denoiser_layout.setSpacing(8)
+
+        strength = QSlider(orientation=Qt.Orientation.Horizontal)
+        strength.setFixedWidth(120)
+        strength.setRange(0, 100)
+        strength.setTickPosition(QSlider.TickPosition.TicksBelow)
+        strength.setTickInterval(10)
+        strength.setValue(0)
+        denoiser_layout.addRow(
+            QLabel("Strength"),
+            _right_aligned(strength),
+        )
+
+        apply_button_denoiser = QPushButton("Apply")
+        apply_button_denoiser.setFixedWidth(75)
+
+        button_row_denoiser = QHBoxLayout()
+        button_row_denoiser.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        button_row_denoiser.addWidget(apply_button_denoiser)
+        denoiser_layout.addRow(button_row_denoiser)
+
         layout.addWidget(info_group)
         layout.addWidget(bandpass_group)
         layout.addWidget(notch_group)
         layout.addWidget(pqe_group)
+        layout.addWidget(denoiser_group)
         layout.addStretch(1)
         self.__update_signal_info()
 
