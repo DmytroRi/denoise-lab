@@ -25,10 +25,16 @@ class AudioGraphFactory:
         axis = figure.add_subplot(111)
         times = librosa.times_like(signal, sr=sample_rate)
         axis.plot(times, signal, color=self.foreground_color, linewidth=0.8)
-        axis.set_xlabel("Time [s]")
-        axis.set_ylabel("Amplitude")
+        axis.set_xlabel("Time [s]", color="white")
+        axis.set_ylabel("Amplitude", color="white")
         axis.set_facecolor(self.background_color)
         axis.spines["top"].set_visible(False)
         axis.spines["right"].set_visible(False)
-        axis.grid(alpha=0.2)
+
+        axis.tick_params(colors="white", which="both")
+
+        axis.xaxis.label.set_color("white")
+        axis.yaxis.label.set_color("white")
+
+        axis.grid(color="white", alpha=0.2)
         return figure
