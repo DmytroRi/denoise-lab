@@ -82,9 +82,10 @@ class MainWindow(QMainWindow):
         menubar.addSeparator()
 
         filter_menu = QMenu("&Filter", self)
-        show_waveform = QAction("&Show waveform", self)
-        show_waveform.setStatusTip("Show waveform")
-        filter_menu.addAction(show_waveform)
+        self.__show_waveform_action = QAction("&Show waveform", self)
+        self.__show_waveform_action.setStatusTip("Show waveform")
+        self.__show_waveform_action.triggered.connect(self.__handle_show_waveform)
+        filter_menu.addAction(self.__show_waveform_action)
         show_dft = QAction("&Show DFT", self)
         show_dft.setStatusTip("Show DFT")
         filter_menu.addAction(show_dft)
@@ -413,6 +414,10 @@ class MainWindow(QMainWindow):
         status_bar = self.statusBar()
         if status_bar is not None:
             status_bar.showMessage(message, 5000)
+    
+    def __handle_show_waveform(self) -> None:
+        """Render the waveform when the menu action is triggered."""
+        pass
 
     def __update_signal_info(self) -> None:
         """Refresh the signal info labels using the loader data."""
