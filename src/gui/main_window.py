@@ -122,6 +122,7 @@ class MainWindow(QMainWindow):
         upper_panel = QFrame(right_panel)
         upper_panel.setObjectName("upperPanel")
         upper_panel.setFrameShape(QFrame.Shape.StyledPanel)
+        self.__build_upper_panel(upper_panel)
 
         lower_panel = QFrame(right_panel)
         lower_panel.setObjectName("lowerPanel")
@@ -137,6 +138,18 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central_widget)
 
         self.__apply_style_palette()
+
+    def __build_upper_panel(self, panel: QFrame) -> None:
+        """Prepare the plotting area for the signal visualisations."""
+        layout = QVBoxLayout(panel)
+        layout.setContentsMargins(12, 12, 12, 12)
+        layout.setSpacing(0)
+        placeholder = QLabel("Load an audio signal to view the waveform")
+        placeholder.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        placeholder.setStyleSheet("color: #b0b0b0;")
+        layout.addWidget(placeholder)
+        self.__upper_panel_layout = layout
+        self.__upper_panel_placeholder = placeholder
 
     def __build_left_panel(self, left_panel: QFrame) -> None:
         """Assemble the widgets for the left-hand panel."""
