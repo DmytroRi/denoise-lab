@@ -301,9 +301,27 @@ class MainWindow(QMainWindow):
         strength.setTickPosition(QSlider.TickPosition.TicksBelow)
         strength.setTickInterval(10)
         strength.setValue(0)
+
+        strength_value_display = QLineEdit()
+        strength_value_display.setText("0")
+        strength_value_display.setFixedWidth(40)
+        strength_value_display.setReadOnly(True)
+        strength_value_display.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        strength.valueChanged.connect(
+            lambda value: strength_value_display.setText(str(value))
+        )
+
+        strength_row = QHBoxLayout()
+        strength_row.addWidget(strength_value_display)
+        strength_row.addWidget(strength)
+
+        strength_container = QWidget()
+        strength_container.setLayout(strength_row)
+
         denoiser_layout.addRow(
             QLabel("Strength"),
-            _right_aligned(strength),
+            _right_aligned(strength_container),
         )
 
         apply_button_denoiser = QPushButton("Apply")
