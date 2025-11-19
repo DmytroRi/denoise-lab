@@ -16,6 +16,7 @@ from PyQt6.QtWidgets import (
     QMainWindow,
     QMenu,
     QPushButton,
+    QSizePolicy,
     QSlider,
     QStatusBar,
     QVBoxLayout,
@@ -296,11 +297,14 @@ class MainWindow(QMainWindow):
         denoiser_layout.setSpacing(8)
 
         strength = QSlider(orientation=Qt.Orientation.Horizontal)
-        strength.setFixedWidth(120)
         strength.setRange(0, 100)
         strength.setTickPosition(QSlider.TickPosition.TicksBelow)
         strength.setTickInterval(10)
         strength.setValue(0)
+        strength.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Fixed,
+        )
 
         strength_value_display = QLineEdit()
         strength_value_display.setText("0")
@@ -313,8 +317,9 @@ class MainWindow(QMainWindow):
         )
 
         strength_row = QHBoxLayout()
+        strength_row.setContentsMargins(0, 0, 0, 0)
         strength_row.addWidget(strength_value_display)
-        strength_row.addWidget(strength)
+        strength_row.addWidget(strength, stretch=1)
 
         strength_container = QWidget()
         strength_container.setLayout(strength_row)
