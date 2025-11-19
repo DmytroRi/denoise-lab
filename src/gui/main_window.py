@@ -16,6 +16,8 @@ from PyQt6.QtWidgets import (
     QMainWindow,
     QMenu,
     QPushButton,
+    QSizePolicy,
+    QSlider,
     QStatusBar,
     QVBoxLayout,
     QWidget,
@@ -252,9 +254,102 @@ class MainWindow(QMainWindow):
         button_row_notch.addWidget(apply_button_notch)
         notch_layout.addRow(button_row_notch)
 
+        pqe_group = QGroupBox("Parametric Equalizer", left_panel)
+        pqe_layout = QFormLayout(pqe_group)
+        pqe_layout.setContentsMargins(12, 12, 12, 12)
+        pqe_layout.setSpacing(8)
+
+        central_frequency = QLineEdit()
+        central_frequency.setText("0")
+        central_frequency.setFixedWidth(64)
+        pqe_layout.addRow(
+            QLabel("Target Frequency (Hz)"),
+            _right_aligned(central_frequency),
+        )
+
+        gain = QLineEdit()
+        gain.setText("0")
+        gain.setFixedWidth(64)
+        pqe_layout.addRow(
+            QLabel("Gain (dB)"),
+            _right_aligned(gain),
+        )
+
+        quality = QLineEdit()
+        quality.setText("0")
+        quality.setFixedWidth(64)
+        pqe_layout.addRow(
+            QLabel("Q-factor"),
+            _right_aligned(quality),
+        )
+
+        apply_button_pqe = QPushButton("Apply")
+        apply_button_pqe.setFixedWidth(75)
+
+        button_row_pqe = QHBoxLayout()
+        button_row_pqe.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        button_row_pqe.addWidget(apply_button_pqe)
+        pqe_layout.addRow(button_row_pqe)
+
+        denoiser_group = QGroupBox("Parametric Equalizer", left_panel)
+        denoiser_layout = QFormLayout(denoiser_group)
+        denoiser_layout.setContentsMargins(12, 12, 12, 12)
+        denoiser_layout.setSpacing(8)
+
+        strength = QSlider(orientation=Qt.Orientation.Horizontal)
+        strength.setRange(0, 100)
+        strength.setTickPosition(QSlider.TickPosition.TicksBelow)
+        strength.setTickInterval(10)
+        strength.setValue(0)
+        strength.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Fixed,
+        )
+
+        strength_value_display = QLineEdit()
+        strength_value_display.setText("0")
+        strength_value_display.setFixedWidth(40)
+        strength_value_display.setReadOnly(True)
+        strength_value_display.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        strength.valueChanged.connect(
+            lambda value: strength_value_display.setText(str(value))
+        )
+
+        strength_row = QHBoxLayout()
+        strength_row.setContentsMargins(0, 0, 0, 0)
+        strength_row.addWidget(strength_value_display)
+        strength_row.addWidget(strength, stretch=1)
+
+        strength_container = QWidget()
+        strength_container.setLayout(strength_row)
+
+        denoiser_layout.addRow(
+            QLabel("Strength"),
+            _right_aligned(strength_container),
+        )
+
+        apply_button_denoiser = QPushButton("Apply")
+        apply_button_denoiser.setFixedWidth(75)
+
+        button_row_denoiser = QHBoxLayout()
+        button_row_denoiser.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        button_row_denoiser.addWidget(apply_button_denoiser)
+        denoiser_layout.addRow(button_row_denoiser)
+
+        apply_all_button = QPushButton("Apply all")
+        apply_all_button.setFixedWidth(125)
+
+        reset_button = QPushButton("Reset")
+        reset_button.setFixedWidth(125)
+
         layout.addWidget(info_group)
         layout.addWidget(bandpass_group)
         layout.addWidget(notch_group)
+        layout.addWidget(pqe_group)
+        layout.addWidget(denoiser_group)
+        layout.addWidget(apply_all_button)
+        layout.addWidget(reset_button)
         layout.addStretch(1)
         self.__update_signal_info()
 
