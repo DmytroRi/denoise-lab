@@ -93,9 +93,10 @@ class MainWindow(QMainWindow):
         self.__show_waveform_action.setStatusTip("Show waveform")
         self.__show_waveform_action.triggered.connect(self.__handle_show_waveform)
         filter_menu.addAction(self.__show_waveform_action)
-        show_dft = QAction("&Show DFT", self)
-        show_dft.setStatusTip("Show DFT")
-        filter_menu.addAction(show_dft)
+        self.__show_dft_action = QAction("&Show DFT", self)
+        self.__show_dft_action.setStatusTip("Show DFT")
+        self.__show_dft_action.triggered.connect(self.__handle_show_dft)
+        filter_menu.addAction(self.__show_dft_action)
         show_spectrogram = QAction("&Show spectrogram", self)
         show_spectrogram.setStatusTip("Show spectrogram")
         filter_menu.addAction(show_spectrogram)
@@ -446,6 +447,11 @@ class MainWindow(QMainWindow):
         if not self.__display_waveform():
             self.__show_status_message("Load a signal to display its waveform")
 
+    def __handle_show_dft(self) -> None:
+        """Render the DFT when the menu action is triggered."""
+        if not self.__display_dft():
+            self.__show_status_message("Load a signal to display its DFT")
+
     def __display_waveform(self) -> bool:
         """Draw the waveform for the currently loaded signal."""
         signal, sample_rate = self.__loader.get_loaded_signal()
@@ -454,6 +460,17 @@ class MainWindow(QMainWindow):
             return False
 
         figure = self.__graph_factory.build_waveform(signal, sample_rate)
+        self.__set_waveform_canvas(figure)
+        return True
+
+    def __display_dft(self) -> bool:
+        """Draw the DFT for the currently loaded signal."""
+        signal, sample_rate = self.__loader.get_loaded_signal()
+        if signal is None or sample_rate is None:
+            self.__set_upper_panel_placeholder_visible(True)
+            return False
+
+        figure = self.__graph_factory.build_dft(signal, sample_rate)
         self.__set_waveform_canvas(figure)
         return True
 
