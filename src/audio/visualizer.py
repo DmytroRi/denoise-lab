@@ -47,7 +47,7 @@ class AudioGraphFactory:
         ft = np.fft.fft(signal)
         magnitude_spectrum = np.abs(ft)
         frequency = np.linspace(0, sample_rate, len(magnitude_spectrum))
-        num_frequency_bins = int(len(frequency))
+        num_frequency_bins = int(len(frequency) * 0.1)
 
         figure = Figure(facecolor=self.background_color, layout="constrained")
         axis = figure.add_subplot(111)
@@ -58,8 +58,8 @@ class AudioGraphFactory:
             color=self.foreground_color,
             linewidth=0.8,
         )
-        axis.set_xlabel("Time [s]", color="white")
-        axis.set_ylabel("Amplitude", color="white")
+        axis.set_xlabel("Frequency (Hz)", color="white")
+        axis.set_ylabel("Magnitude (A.U.)", color="white")
         axis.set_facecolor(self.background_color)
         axis.spines["top"].set_visible(False)
         axis.spines["right"].set_visible(False)
