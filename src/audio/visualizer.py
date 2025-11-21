@@ -84,11 +84,10 @@ class AudioGraphFactory:
         signal_stft = librosa.stft(signal, n_fft=frame_size, hop_length=hop_size)
         signal_y = librosa.power_to_db(np.abs(signal_stft) ** 2)
 
-        # Create figure + axis
         figure = Figure(facecolor=self.background_color, layout="constrained")
         axis = figure.add_subplot(111)
 
-        # Draw spectrogram (specshow returns the mappable needed for colorbar)
+        # Draw spectrogram
         spec_img = librosa.display.specshow(
             signal_y,
             sr=sample_rate,
@@ -98,10 +97,14 @@ class AudioGraphFactory:
             ax=axis,
         )
 
-        # Make the axis blend with your theme
         axis.set_facecolor(self.background_color)
+        axis.tick_params(colors="white", which="both")
+        axis.xaxis.label.set_color("white")
+        axis.yaxis.label.set_color("white")
 
-        # Attach colorbar properly
-        figure.colorbar(spec_img, ax=axis, format="%+2.f")
+        # Attach colorbar
+        cbar = figure.colorbar(spec_img, ax=axis, format="%+2.f")
+        cbar.ax.yaxis.set_tick_params(color="white", labelcolor="white")
+        cbar.ax.yaxis.label.set_color("white")
 
         return figure
