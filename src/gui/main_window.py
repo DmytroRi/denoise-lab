@@ -97,9 +97,10 @@ class MainWindow(QMainWindow):
         self.__show_dft_action.setStatusTip("Show DFT")
         self.__show_dft_action.triggered.connect(self.__handle_show_dft)
         filter_menu.addAction(self.__show_dft_action)
-        show_spectrogram = QAction("&Show spectrogram", self)
-        show_spectrogram.setStatusTip("Show spectrogram")
-        filter_menu.addAction(show_spectrogram)
+        self.__show_spectrogram_action = QAction("&Show spectrogram", self)
+        self.__show_spectrogram_action.setStatusTip("Show spectrogram")
+        self.__show_spectrogram_action.triggered.connect(self.__handle_show_spectrogram)
+        filter_menu.addAction(self.__show_spectrogram_action)
         menubar.addMenu(filter_menu)
 
     def __build_central_layout(self) -> None:
@@ -452,6 +453,11 @@ class MainWindow(QMainWindow):
         if not self.__display_dft():
             self.__show_status_message("Load a signal to display its DFT")
 
+    def __handle_show_spectrogram(self) -> None:
+        """Render the DFT when the menu action is triggered."""
+        if not self.__display_spectrogram():
+            self.__show_status_message("Load a signal to display its DFT")
+
     def __display_waveform(self) -> bool:
         """Draw the waveform for the currently loaded signal."""
         signal, sample_rate = self.__loader.get_loaded_signal()
@@ -475,6 +481,33 @@ class MainWindow(QMainWindow):
         return True
 
     def __set_waveform_canvas(self, figure: Figure) -> None:
+        """Attach the matplotlib canvas to the upper panel."""
+        if self.__upper_panel_layout is None:
+            return
+
+        if self.__waveform_canvas is not None:
+            self.__upper_panel_layout.removeWidget(self.__waveform_canvas)
+            self.__waveform_canvas.setParent(None)
+            self.__waveform_canvas.deleteLater()
+
+        canvas = FigureCanvas(figure)
+        canvas.setStyleSheet("background-color: transparent;")
+        self.__upper_panel_layout.addWidget(canvas)
+        self.__waveform_canvas = canvas
+        self.__set_upper_panel_placeholder_visible(False)
+
+    def __display_spectrogram(self) -> bool:
+        """Draw the DFT for the currently loaded signal."""
+        signal, sample_rate = self.__loader.get_loaded_signal()
+        if signal is None or sample_rate is None:
+            self.__set_upper_panel_placeholder_visible(True)
+            return False
+
+        figure = self.__graph_factory.build_spectrogram(signal, sample_rate)
+        self.__set_spectrogram_canvas(figure)
+        return True
+
+    def __set_spectrogram_canvas(self, figure: Figure) -> None:
         """Attach the matplotlib canvas to the upper panel."""
         if self.__upper_panel_layout is None:
             return
