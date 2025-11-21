@@ -71,3 +71,40 @@ class AudioGraphFactory:
 
         axis.grid(color="white", alpha=0.2)
         return figure
+
+    def build_spectrogram(self, signal: np.ndarray, sample_rate: int) -> Figure:
+        """Return a matplotlib figure containing the DFT."""
+        if signal is None or sample_rate is None:
+            raise ValueError("Signal and sample rate must be provided")
+
+        frame_size = 2048
+        hop_size = 512
+
+        # Compute STFT
+        signal_stft = librosa.stft(signal, n_fft=frame_size, hop_length=hop_size)
+        signal_y = librosa.power_to_db(np.abs(signal_stft) ** 2)
+
+        figure = Figure(facecolor=self.background_color, layout="constrained")
+        axis = figure.add_subplot(111)
+
+        # Draw spectrogram
+        spec_img = librosa.display.specshow(
+            signal_y,
+            sr=sample_rate,
+            hop_length=hop_size,
+            x_axis="time",
+            y_axis="log",
+            ax=axis,
+        )
+
+        axis.set_facecolor(self.background_color)
+        axis.tick_params(colors="white", which="both")
+        axis.xaxis.label.set_color("white")
+        axis.yaxis.label.set_color("white")
+
+        # Attach colorbar
+        cbar = figure.colorbar(spec_img, ax=axis, format="%+2.f")
+        cbar.ax.yaxis.set_tick_params(color="white", labelcolor="white")
+        cbar.ax.yaxis.label.set_color("white")
+
+        return figure
