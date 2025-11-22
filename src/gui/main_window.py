@@ -25,7 +25,8 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from src.audio import AudioGraphFactory
+from src.audio.bandpass import Bandpass
+from src.audio.visualizer import AudioGraphFactory
 from src.data_containers import BandpassWidgets
 from src.io import AudioFileLoader
 
@@ -240,6 +241,7 @@ class MainWindow(QMainWindow):
 
         self.__bandpass.apply = QPushButton("Apply")
         self.__bandpass.apply.setFixedWidth(75)
+        self.__bandpass.apply.clicked.connect(self.__handle_apply_bandpass)
 
         button_row_bandpass = QHBoxLayout()
         button_row_bandpass.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -463,6 +465,22 @@ class MainWindow(QMainWindow):
         """Render the DFT when the menu action is triggered."""
         if not self.__display_spectrogram():
             self.__show_status_message("Load a signal to display its DFT")
+
+    def __handle_apply_bandpass(self) -> None:
+        """Apply band pass filter, when the apply button is triggered."""
+        signal, sample_rate = self.__loader.get_loaded_signal()
+        if signal is None or sample_rate is None:
+            self.__show_status_message("Load a signal first")
+
+        bandpass_filter = Bandpass(
+            signal,
+            sample_rate,
+            self.__bandpass.max_hz.text(),
+            self.__bandpass.min_hz.text(),
+            self.__bandpass.slope.currentText(),
+            self.__bandpass.filter_type.currentText(),
+        )
+        filtered = bandpass_filter.apply()
 
     def __display_waveform(self) -> bool:
         """Draw the waveform for the currently loaded signal."""
