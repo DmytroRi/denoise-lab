@@ -25,7 +25,9 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from src.audio import AudioGraphFactory
+from src.audio.bandpass import Bandpass
+from src.audio.visualizer import AudioGraphFactory
+from src.data_containers import BandpassWidgets
 from src.io import AudioFileLoader
 
 
@@ -40,11 +42,16 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.__loader = AudioFileLoader()
         self.__graph_factory = AudioGraphFactory()
+        self.__init_dataclasses()
         self.__waveform_canvas: FigureCanvas | None = None
         self.__upper_panel_layout: QVBoxLayout | None = None
         self.__upper_panel_placeholder: QLabel | None = None
         self.__setup_window_basics()
         self.__build_layout()
+
+    def __init_dataclasses(self) -> None:
+        """Initialize dataclasses for filters."""
+        self.__bandpass = BandpassWidgets()
 
     def show_window(self) -> None:
         """Show the window."""
@@ -192,24 +199,24 @@ class MainWindow(QMainWindow):
         bandpass_layout.setContentsMargins(12, 12, 12, 12)
         bandpass_layout.setSpacing(8)
 
-        low_cut_input = QLineEdit()
-        low_cut_input.setText("80")
-        low_cut_input.setFixedWidth(64)
+        self.__bandpass.min_hz = QLineEdit()
+        self.__bandpass.min_hz.setText("80")
+        self.__bandpass.min_hz.setFixedWidth(64)
         bandpass_layout.addRow(
             QLabel("Low Cut (Hz)"),
-            _right_aligned(low_cut_input),
+            _right_aligned(self.__bandpass.min_hz),
         )
 
-        high_cut_input = QLineEdit()
-        high_cut_input.setText("8000")
-        high_cut_input.setFixedWidth(64)
+        self.__bandpass.max_hz = QLineEdit()
+        self.__bandpass.max_hz.setText("8000")
+        self.__bandpass.max_hz.setFixedWidth(64)
         bandpass_layout.addRow(
             QLabel("High Cut (Hz)"),
-            _right_aligned(high_cut_input),
+            _right_aligned(self.__bandpass.max_hz),
         )
 
-        slope_dropdown = QComboBox()
-        slope_dropdown.addItems(
+        self.__bandpass.slope = QComboBox()
+        self.__bandpass.slope.addItems(
             [
                 "12 (gentle)",
                 "24 (medium)",
@@ -217,27 +224,28 @@ class MainWindow(QMainWindow):
                 "48 (very steep)",
             ]
         )
-        slope_dropdown.setFixedWidth(110)
+        self.__bandpass.slope.setFixedWidth(110)
         bandpass_layout.addRow(
             QLabel("Slope (dB/oct)"),
-            _right_aligned(slope_dropdown),
+            _right_aligned(self.__bandpass.slope),
         )
 
-        filter_type_dropdown = QComboBox()
-        filter_type_dropdown.addItems(
+        self.__bandpass.filter_type = QComboBox()
+        self.__bandpass.filter_type.addItems(
             ["Butterworth", "Chebyshev I", "Chebyshev II", "Elliptic"]
         )
-        filter_type_dropdown.setFixedWidth(110)
+        self.__bandpass.filter_type.setFixedWidth(110)
         bandpass_layout.addRow(
-            QLabel("Filter Type"), _right_aligned(filter_type_dropdown)
+            QLabel("Filter Type"), _right_aligned(self.__bandpass.filter_type)
         )
 
-        apply_button_bandpass = QPushButton("Apply")
-        apply_button_bandpass.setFixedWidth(75)
+        self.__bandpass.apply = QPushButton("Apply")
+        self.__bandpass.apply.setFixedWidth(75)
+        self.__bandpass.apply.clicked.connect(self.__handle_apply_bandpass)
 
         button_row_bandpass = QHBoxLayout()
         button_row_bandpass.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        button_row_bandpass.addWidget(apply_button_bandpass)
+        button_row_bandpass.addWidget(self.__bandpass.apply)
 
         bandpass_layout.addRow(button_row_bandpass)
 
@@ -457,6 +465,22 @@ class MainWindow(QMainWindow):
         """Render the DFT when the menu action is triggered."""
         if not self.__display_spectrogram():
             self.__show_status_message("Load a signal to display its DFT")
+
+    def __handle_apply_bandpass(self) -> None:
+        """Apply band pass filter, when the apply button is triggered."""
+        signal, sample_rate = self.__loader.get_loaded_signal()
+        if signal is None or sample_rate is None:
+            self.__show_status_message("Load a signal first")
+
+        bandpass_filter = Bandpass(
+            signal,
+            sample_rate,
+            self.__bandpass.max_hz.text(),
+            self.__bandpass.min_hz.text(),
+            self.__bandpass.slope.currentText(),
+            self.__bandpass.filter_type.currentText(),
+        )
+        filtered = bandpass_filter.apply()
 
     def __display_waveform(self) -> bool:
         """Draw the waveform for the currently loaded signal."""
