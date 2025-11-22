@@ -11,16 +11,16 @@ class Bandpass:
         self,
         signal: np.ndarray,
         sr: int,
-        max_hz: int,
-        min_hz: int,
+        max_hz: str,
+        min_hz: str,
         slope: str,
         kind: str,
     ) -> None:
         """Initialize the band pass filter."""
         self.__signal = signal
         self.__sample_rate = sr
-        self.__max_hz = max_hz
-        self.__min_hz = min_hz
+        self.__max_hz = int(max_hz)
+        self.__min_hz = int(min_hz)
         self.__slope = int(slope[:2])
         self.__kind = kind.lower()
 
