@@ -46,6 +46,8 @@ class MainWindow(QMainWindow):
         self.__waveform_canvas: FigureCanvas | None = None
         self.__upper_panel_layout: QVBoxLayout | None = None
         self.__upper_panel_placeholder: QLabel | None = None
+        self.__lower_panel_layout: QVBoxLayout | None = None
+        self.__lower_panel_placeholder: QLabel | None = None
         self.__setup_window_basics()
         self.__build_layout()
 
@@ -136,6 +138,7 @@ class MainWindow(QMainWindow):
         lower_panel = QFrame(right_panel)
         lower_panel.setObjectName("lowerPanel")
         lower_panel.setFrameShape(QFrame.Shape.StyledPanel)
+        self.__build_lower_panel(lower_panel)
 
         right_panel_layout.addWidget(upper_panel, stretch=1)
         right_panel_layout.addWidget(lower_panel, stretch=1)
@@ -159,6 +162,18 @@ class MainWindow(QMainWindow):
         layout.addWidget(placeholder)
         self.__upper_panel_layout = layout
         self.__upper_panel_placeholder = placeholder
+
+    def __build_lower_panel(self, panel: QFrame) -> None:
+        """Prepare the plotting area for filtered signal visualisations."""
+        layout = QVBoxLayout(panel)
+        layout.setContentsMargins(12, 12, 12, 12)
+        layout.setSpacing(0)
+        placeholder = QLabel("Apply a band-pass filter to view the waveform")
+        placeholder.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        placeholder.setStyleSheet("color: #b0b0b0;")
+        layout.addWidget(placeholder)
+        self.__lower_panel_layout = layout
+        self.__lower_panel_placeholder = placeholder
 
     def __build_left_panel(self, left_panel: QFrame) -> None:
         """Assemble the widgets for the left-hand panel."""
@@ -389,6 +404,11 @@ class MainWindow(QMainWindow):
         if self.__upper_panel_placeholder is not None:
             self.__upper_panel_placeholder.setVisible(visible)
 
+    def __set_lower_panel_placeholder_visible(self, visible: bool) -> None:
+        """Show or hide the placeholder label in the lower panel."""
+        if self.__lower_panel_placeholder is not None:
+            self.__lower_panel_placeholder.setVisible(visible)
+
     def __build_footer(self) -> None:
         """Build footer for the main window."""
         status_bar = QStatusBar(self)
@@ -471,6 +491,7 @@ class MainWindow(QMainWindow):
         signal, sample_rate = self.__loader.get_loaded_signal()
         if signal is None or sample_rate is None:
             self.__show_status_message("Load a signal first")
+            self.__set_lower_panel_placeholder_visible(True)
             return
 
         bandpass_filter = Bandpass(
