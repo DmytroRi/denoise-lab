@@ -30,7 +30,7 @@ class Bandpass:
         low = self.__min_hz / nyquist
         high = self.__max_hz / nyquist
 
-        if self.__kind == "butter":
+        if self.__kind == "butterworth":
             b, a = butter(self.__slope, [low, high], btype="band")
 
         filtered = filtfilt(b, a, self.__signal)
