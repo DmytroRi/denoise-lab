@@ -21,7 +21,7 @@ class Bandpass:
         self.__sample_rate = sr
         self.__max_hz = int(max_hz)
         self.__min_hz = int(min_hz)
-        self.__slope = int(slope[:2])
+        self.__slope_db = int(slope[:2])
         self.__kind = kind.lower()
 
     def apply(self) -> np.ndarray:
@@ -40,14 +40,18 @@ class Bandpass:
         low = self.__min_hz / nyquist
         high = max_hz / nyquist
 
+        order = max(1, self.__slope_db // 6)
+
         if self.__kind == "butterworth":
-            b, a = butter(self.__slope, [low, high], btype="band")
+            b, a = butter(order, [low, high], btype="band")
         elif self.__kind == "chebyshev i":
-            b, a = cheby1(self.__slope, 1, [low, high], btype="band")
+            b, a = cheby1(order, 1, [low, high], btype="band")
         elif self.__kind == "chebyshev ii":
-            b, a = cheby2(self.__slope, 20, [low, high], btype="band")
+            b, a = cheby2(order, 20, [low, high], btype="band")
         elif self.__kind == "elliptic":
-            b, a = ellip(self.__slope, 1, 40, [low, high], btype="band")
+            b, a = ellip(order, 1, 40, [low, high], btype="band")
+        else:
+            raise ValueError(f"Unsupported filter type: {self.__kind}")
 
         filtered = filtfilt(b, a, self.__signal)
 
