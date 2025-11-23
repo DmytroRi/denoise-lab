@@ -44,6 +44,7 @@ class MainWindow(QMainWindow):
         self.__graph_factory = AudioGraphFactory()
         self.__init_dataclasses()
         self.__waveform_canvas: FigureCanvas | None = None
+        self.__filtered_waveform_canvas: FigureCanvas | None = None
         self.__upper_panel_layout: QVBoxLayout | None = None
         self.__upper_panel_placeholder: QLabel | None = None
         self.__lower_panel_layout: QVBoxLayout | None = None
@@ -503,6 +504,8 @@ class MainWindow(QMainWindow):
             self.__bandpass.filter_type.currentText(),
         )
         filtered = bandpass_filter.apply()
+        self.__display_filtered_waveform(filtered, sample_rate)
+        self.__show_status_message("Band-pass filter applied")
 
     def __display_waveform(self) -> bool:
         """Draw the waveform for the currently loaded signal."""
@@ -568,6 +571,27 @@ class MainWindow(QMainWindow):
         self.__upper_panel_layout.addWidget(canvas)
         self.__waveform_canvas = canvas
         self.__set_upper_panel_placeholder_visible(False)
+
+    def __display_filtered_waveform(self, signal, sample_rate) -> None:
+        """Draw the waveform for the filtered signal in the lower panel."""
+        figure = self.__graph_factory.build_waveform(signal, sample_rate)
+        self.__set_filtered_waveform_canvas(figure)
+
+    def __set_filtered_waveform_canvas(self, figure: Figure) -> None:
+        """Attach the matplotlib canvas to the lower panel."""
+        if self.__lower_panel_layout is None:
+            return
+
+        if self.__filtered_waveform_canvas is not None:
+            self.__lower_panel_layout.removeWidget(self.__filtered_waveform_canvas)
+            self.__filtered_waveform_canvas.setParent(None)
+            self.__filtered_waveform_canvas.deleteLater()
+
+        canvas = FigureCanvas(figure)
+        canvas.setStyleSheet("background-color: transparent;")
+        self.__lower_panel_layout.addWidget(canvas)
+        self.__filtered_waveform_canvas = canvas
+        self.__set_lower_panel_placeholder_visible(False)
 
     def __update_signal_info(self) -> None:
         """Refresh the signal info labels using the loader data."""
