@@ -322,7 +322,7 @@ class MainWindow(QMainWindow):
         button_row_pqe.addWidget(apply_button_pqe)
         pqe_layout.addRow(button_row_pqe)
 
-        denoiser_group = QGroupBox("Parametric Equalizer", left_panel)
+        denoiser_group = QGroupBox("Denoiser", left_panel)
         denoiser_layout = QFormLayout(denoiser_group)
         denoiser_layout.setContentsMargins(12, 12, 12, 12)
         denoiser_layout.setSpacing(8)
@@ -471,6 +471,7 @@ class MainWindow(QMainWindow):
         signal, sample_rate = self.__loader.get_loaded_signal()
         if signal is None or sample_rate is None:
             self.__show_status_message("Load a signal first")
+            return
 
         bandpass_filter = Bandpass(
             signal,
