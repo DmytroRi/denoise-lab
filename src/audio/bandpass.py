@@ -1,7 +1,7 @@
 """Implementation of the band pass filter."""
 
 import numpy as np
-from scipy.signal import butter, filtfilt
+from scipy.signal import butter, cheby1, cheby2, ellip, filtfilt
 
 
 class Bandpass:
@@ -32,6 +32,12 @@ class Bandpass:
 
         if self.__kind == "butterworth":
             b, a = butter(self.__slope, [low, high], btype="band")
+        elif self.__kind == "chebyshev i":
+            b, a = cheby1(self.__slope, 1, [low, high], btype="band")
+        elif self.__kind == "chebyshev ii":
+            b, a = cheby2(self.__slope, 20, [low, high], btype="band")
+        elif self.__kind == "elliptic":
+            b, a = ellip(self.__slope, 1, 40, [low, high], btype="band")
 
         filtered = filtfilt(b, a, self.__signal)
 
