@@ -506,6 +506,10 @@ class MainWindow(QMainWindow):
         try:
             filtered = bandpass_filter.apply()
         except ValueError as exc:
+            if self.__filtered_waveform_canvas is not None:
+                self.__lower_panel_layout.removeWidget(self.__filtered_waveform_canvas)
+                self.__filtered_waveform_canvas.setParent(None)
+                self.__filtered_waveform_canvas.deleteLater()
             self.__show_status_message(str(exc))
             self.__set_lower_panel_placeholder_visible(True)
             return
