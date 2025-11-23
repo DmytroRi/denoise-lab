@@ -503,7 +503,12 @@ class MainWindow(QMainWindow):
             self.__bandpass.slope.currentText(),
             self.__bandpass.filter_type.currentText(),
         )
-        filtered = bandpass_filter.apply()
+        try:
+            filtered = bandpass_filter.apply()
+        except ValueError as exc:
+            self.__show_status_message(str(exc))
+            self.__set_lower_panel_placeholder_visible(True)
+            return
         self.__display_filtered_waveform(filtered, sample_rate)
         self.__show_status_message("Band-pass filter applied")
 
