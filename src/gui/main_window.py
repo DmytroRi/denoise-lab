@@ -486,6 +486,8 @@ class MainWindow(QMainWindow):
         """Render the DFT when the menu action is triggered."""
         if not self.__display_original_dft():
             self.__show_status_message("Load a signal to display its DFT")
+        if self.__filtered_signal is not None:
+            self.__display_filtered_dft()
 
     def __handle_show_spectrogram(self) -> None:
         """Render the DFT when the menu action is triggered."""
@@ -494,7 +496,7 @@ class MainWindow(QMainWindow):
 
     def __handle_apply_bandpass(self) -> None:
         """Apply band pass filter, when the apply button is triggered."""
-        if self.__filtered_signal.any():
+        if self.__filtered_signal is not None:
             signal = self.__filtered_signal
         else:
             signal, self.__sample_rate = self.__loader.get_loaded_signal()
@@ -522,6 +524,7 @@ class MainWindow(QMainWindow):
             self.__set_lower_panel_placeholder_visible(True)
             return
         self.__display_filtered_waveform()
+        self.__display_original_waveform()
         self.__show_status_message("Band-pass filter applied")
 
     def __display_original_waveform(self) -> bool:
@@ -594,9 +597,16 @@ class MainWindow(QMainWindow):
         figure = self.__graph_factory.build_waveform(
             self.__filtered_signal, self.__sample_rate
         )
-        self.__set_filtered_waveform_canvas(figure)
+        self.__set_filtered_plot(figure)
 
-    def __set_filtered_waveform_canvas(self, figure: Figure) -> None:
+    def __display_filtered_dft(self) -> None:
+        """Draw the DFT for the filtered signal in the lower panel."""
+        figure = self.__graph_factory.build_dft(
+            self.__filtered_signal, self.__sample_rate
+        )
+        self.__set_filtered_plot(figure)
+
+    def __set_filtered_plot(self, figure: Figure) -> None:
         """Attach the matplotlib canvas to the lower panel."""
         if self.__lower_panel_layout is None:
             return
