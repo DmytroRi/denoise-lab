@@ -479,7 +479,7 @@ class MainWindow(QMainWindow):
         """Render the waveform when the menu action is triggered."""
         if not self.__display_original_waveform():
             self.__show_status_message("Load a signal to display its waveform")
-        if self.__filtered_signal:
+        if self.__filtered_signal.any():
             self.__display_filtered_waveform()
 
     def __handle_show_dft(self) -> None:
@@ -494,7 +494,7 @@ class MainWindow(QMainWindow):
 
     def __handle_apply_bandpass(self) -> None:
         """Apply band pass filter, when the apply button is triggered."""
-        if self.__filtered_signal:
+        if self.__filtered_signal.any():
             signal = self.__filtered_signal
         else:
             signal, self.__sample_rate = self.__loader.get_loaded_signal()
