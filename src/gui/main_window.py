@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import numpy as np
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
 from PyQt6.QtCore import Qt
@@ -40,6 +41,7 @@ class MainWindow(QMainWindow):
     ) -> None:
         """Initialize the main window object."""
         super().__init__()
+        self.__filtered_signal: np.ndarray = None
         self.__loader = AudioFileLoader()
         self.__graph_factory = AudioGraphFactory()
         self.__init_dataclasses()
@@ -504,7 +506,7 @@ class MainWindow(QMainWindow):
             self.__bandpass.filter_type.currentText(),
         )
         try:
-            filtered = bandpass_filter.apply()
+            self.__filtered_signal = bandpass_filter.apply()
         except ValueError as exc:
             if self.__filtered_waveform_canvas is not None:
                 self.__lower_panel_layout.removeWidget(self.__filtered_waveform_canvas)
@@ -513,7 +515,7 @@ class MainWindow(QMainWindow):
             self.__show_status_message(str(exc))
             self.__set_lower_panel_placeholder_visible(True)
             return
-        self.__display_filtered_waveform(filtered, sample_rate)
+        self.__display_filtered_waveform(self.__filtered_signal, sample_rate)
         self.__show_status_message("Band-pass filter applied")
 
     def __display_waveform(self) -> bool:
