@@ -466,7 +466,7 @@ class MainWindow(QMainWindow):
 
         self.__show_status_message(f"Selected file: {Path(file_path).name}")
         self.__update_signal_info()
-        self.__display_waveform()
+        self.__display_original_waveform()
 
     def __show_status_message(self, message: str) -> None:
         """Display a short-lived message in the status bar."""
@@ -476,17 +476,17 @@ class MainWindow(QMainWindow):
 
     def __handle_show_waveform(self) -> None:
         """Render the waveform when the menu action is triggered."""
-        if not self.__display_waveform():
+        if not self.__display_original_waveform():
             self.__show_status_message("Load a signal to display its waveform")
 
     def __handle_show_dft(self) -> None:
         """Render the DFT when the menu action is triggered."""
-        if not self.__display_dft():
+        if not self.__display_original_dft():
             self.__show_status_message("Load a signal to display its DFT")
 
     def __handle_show_spectrogram(self) -> None:
         """Render the DFT when the menu action is triggered."""
-        if not self.__display_spectrogram():
+        if not self.__display_original_spectrogram():
             self.__show_status_message("Load a signal to display its DFT")
 
     def __handle_apply_bandpass(self) -> None:
@@ -518,7 +518,7 @@ class MainWindow(QMainWindow):
         self.__display_filtered_waveform(self.__filtered_signal, sample_rate)
         self.__show_status_message("Band-pass filter applied")
 
-    def __display_waveform(self) -> bool:
+    def __display_original_waveform(self) -> bool:
         """Draw the waveform for the currently loaded signal."""
         signal, sample_rate = self.__loader.get_loaded_signal()
         if signal is None or sample_rate is None:
@@ -529,7 +529,7 @@ class MainWindow(QMainWindow):
         self.__set_waveform_canvas(figure)
         return True
 
-    def __display_dft(self) -> bool:
+    def __display_original_dft(self) -> bool:
         """Draw the DFT for the currently loaded signal."""
         signal, sample_rate = self.__loader.get_loaded_signal()
         if signal is None or sample_rate is None:
@@ -556,7 +556,7 @@ class MainWindow(QMainWindow):
         self.__waveform_canvas = canvas
         self.__set_upper_panel_placeholder_visible(False)
 
-    def __display_spectrogram(self) -> bool:
+    def __display_original_spectrogram(self) -> bool:
         """Draw the DFT for the currently loaded signal."""
         signal, sample_rate = self.__loader.get_loaded_signal()
         if signal is None or sample_rate is None:
