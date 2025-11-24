@@ -494,7 +494,10 @@ class MainWindow(QMainWindow):
 
     def __handle_apply_bandpass(self) -> None:
         """Apply band pass filter, when the apply button is triggered."""
-        signal, self.__sample_rate = self.__loader.get_loaded_signal()
+        if self.__filtered_signal:
+            signal = self.__filtered_signal
+        else:
+            signal, self.__sample_rate = self.__loader.get_loaded_signal()
         if signal is None or self.__sample_rate is None:
             self.__show_status_message("Load a signal first")
             self.__set_lower_panel_placeholder_visible(True)
