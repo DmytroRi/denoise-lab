@@ -493,6 +493,8 @@ class MainWindow(QMainWindow):
         """Render the DFT when the menu action is triggered."""
         if not self.__display_original_spectrogram():
             self.__show_status_message("Load a signal to display its DFT")
+        if self.__filtered_signal is not None:
+            self.__display_filtered_spectrogram()
 
     def __handle_apply_bandpass(self) -> None:
         """Apply band pass filter, when the apply button is triggered."""
@@ -602,6 +604,13 @@ class MainWindow(QMainWindow):
     def __display_filtered_dft(self) -> None:
         """Draw the DFT for the filtered signal in the lower panel."""
         figure = self.__graph_factory.build_dft(
+            self.__filtered_signal, self.__sample_rate
+        )
+        self.__set_filtered_plot(figure)
+
+    def __display_filtered_spectrogram(self) -> None:
+        """Draw the Spectrogram for the filtered signal in the lower panel."""
+        figure = self.__graph_factory.build_spectrogram(
             self.__filtered_signal, self.__sample_rate
         )
         self.__set_filtered_plot(figure)
