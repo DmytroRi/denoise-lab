@@ -42,6 +42,7 @@ class MainWindow(QMainWindow):
         """Initialize the main window object."""
         super().__init__()
         self.__filtered_signal: np.ndarray = None
+        self.__sample_rate: int = None
         self.__loader = AudioFileLoader()
         self.__graph_factory = AudioGraphFactory()
         self.__init_dataclasses()
@@ -491,15 +492,15 @@ class MainWindow(QMainWindow):
 
     def __handle_apply_bandpass(self) -> None:
         """Apply band pass filter, when the apply button is triggered."""
-        signal, sample_rate = self.__loader.get_loaded_signal()
-        if signal is None or sample_rate is None:
+        signal, self.__sample_rate = self.__loader.get_loaded_signal()
+        if signal is None or self.__sample_rate is None:
             self.__show_status_message("Load a signal first")
             self.__set_lower_panel_placeholder_visible(True)
             return
 
         bandpass_filter = Bandpass(
             signal,
-            sample_rate,
+            self.__sample_rate,
             self.__bandpass.max_hz.text(),
             self.__bandpass.min_hz.text(),
             self.__bandpass.slope.currentText(),
@@ -515,28 +516,28 @@ class MainWindow(QMainWindow):
             self.__show_status_message(str(exc))
             self.__set_lower_panel_placeholder_visible(True)
             return
-        self.__display_filtered_waveform(self.__filtered_signal, sample_rate)
+        self.__display_filtered_waveform()
         self.__show_status_message("Band-pass filter applied")
 
     def __display_original_waveform(self) -> bool:
         """Draw the waveform for the currently loaded signal."""
-        signal, sample_rate = self.__loader.get_loaded_signal()
-        if signal is None or sample_rate is None:
+        signal, self.__sample_rate = self.__loader.get_loaded_signal()
+        if signal is None or self.__sample_rate is None:
             self.__set_upper_panel_placeholder_visible(True)
             return False
 
-        figure = self.__graph_factory.build_waveform(signal, sample_rate)
+        figure = self.__graph_factory.build_waveform(signal, self.__sample_rate)
         self.__set_waveform_canvas(figure)
         return True
 
     def __display_original_dft(self) -> bool:
         """Draw the DFT for the currently loaded signal."""
-        signal, sample_rate = self.__loader.get_loaded_signal()
-        if signal is None or sample_rate is None:
+        signal, self.__sample_rate = self.__loader.get_loaded_signal()
+        if signal is None or self.__sample_rate is None:
             self.__set_upper_panel_placeholder_visible(True)
             return False
 
-        figure = self.__graph_factory.build_dft(signal, sample_rate)
+        figure = self.__graph_factory.build_dft(signal, self.__sample_rate)
         self.__set_waveform_canvas(figure)
         return True
 
@@ -558,12 +559,12 @@ class MainWindow(QMainWindow):
 
     def __display_original_spectrogram(self) -> bool:
         """Draw the DFT for the currently loaded signal."""
-        signal, sample_rate = self.__loader.get_loaded_signal()
-        if signal is None or sample_rate is None:
+        signal, self.__sample_rate = self.__loader.get_loaded_signal()
+        if signal is None or self.__sample_rate is None:
             self.__set_upper_panel_placeholder_visible(True)
             return False
 
-        figure = self.__graph_factory.build_spectrogram(signal, sample_rate)
+        figure = self.__graph_factory.build_spectrogram(signal, self.__sample_rate)
         self.__set_spectrogram_canvas(figure)
         return True
 
@@ -583,9 +584,11 @@ class MainWindow(QMainWindow):
         self.__waveform_canvas = canvas
         self.__set_upper_panel_placeholder_visible(False)
 
-    def __display_filtered_waveform(self, signal, sample_rate) -> None:
+    def __display_filtered_waveform(self) -> None:
         """Draw the waveform for the filtered signal in the lower panel."""
-        figure = self.__graph_factory.build_waveform(signal, sample_rate)
+        figure = self.__graph_factory.build_waveform(
+            self.__filtered_signal, self.__sample_rate
+        )
         self.__set_filtered_waveform_canvas(figure)
 
     def __set_filtered_waveform_canvas(self, figure: Figure) -> None:
