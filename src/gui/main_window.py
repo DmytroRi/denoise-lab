@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import numpy as np
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
 from PyQt6.QtCore import Qt
@@ -40,6 +41,8 @@ class MainWindow(QMainWindow):
     ) -> None:
         """Initialize the main window object."""
         super().__init__()
+        self.__filtered_signal: np.ndarray = None
+        self.__sample_rate: int = None
         self.__loader = AudioFileLoader()
         self.__graph_factory = AudioGraphFactory()
         self.__init_dataclasses()
@@ -464,7 +467,7 @@ class MainWindow(QMainWindow):
 
         self.__show_status_message(f"Selected file: {Path(file_path).name}")
         self.__update_signal_info()
-        self.__display_waveform()
+        self.__display_original_waveform()
 
     def __show_status_message(self, message: str) -> None:
         """Display a short-lived message in the status bar."""
@@ -474,37 +477,46 @@ class MainWindow(QMainWindow):
 
     def __handle_show_waveform(self) -> None:
         """Render the waveform when the menu action is triggered."""
-        if not self.__display_waveform():
+        if not self.__display_original_waveform():
             self.__show_status_message("Load a signal to display its waveform")
+        if self.__filtered_signal.any():
+            self.__display_filtered_waveform()
 
     def __handle_show_dft(self) -> None:
         """Render the DFT when the menu action is triggered."""
-        if not self.__display_dft():
+        if not self.__display_original_dft():
             self.__show_status_message("Load a signal to display its DFT")
+        if self.__filtered_signal is not None:
+            self.__display_filtered_dft()
 
     def __handle_show_spectrogram(self) -> None:
         """Render the DFT when the menu action is triggered."""
-        if not self.__display_spectrogram():
+        if not self.__display_original_spectrogram():
             self.__show_status_message("Load a signal to display its DFT")
+        if self.__filtered_signal is not None:
+            self.__display_filtered_spectrogram()
 
     def __handle_apply_bandpass(self) -> None:
         """Apply band pass filter, when the apply button is triggered."""
-        signal, sample_rate = self.__loader.get_loaded_signal()
-        if signal is None or sample_rate is None:
+        if self.__filtered_signal is not None:
+            signal = self.__filtered_signal
+        else:
+            signal, self.__sample_rate = self.__loader.get_loaded_signal()
+        if signal is None or self.__sample_rate is None:
             self.__show_status_message("Load a signal first")
             self.__set_lower_panel_placeholder_visible(True)
             return
 
         bandpass_filter = Bandpass(
             signal,
-            sample_rate,
+            self.__sample_rate,
             self.__bandpass.max_hz.text(),
             self.__bandpass.min_hz.text(),
             self.__bandpass.slope.currentText(),
             self.__bandpass.filter_type.currentText(),
         )
         try:
-            filtered = bandpass_filter.apply()
+            self.__filtered_signal = bandpass_filter.apply()
         except ValueError as exc:
             if self.__filtered_waveform_canvas is not None:
                 self.__lower_panel_layout.removeWidget(self.__filtered_waveform_canvas)
@@ -513,32 +525,44 @@ class MainWindow(QMainWindow):
             self.__show_status_message(str(exc))
             self.__set_lower_panel_placeholder_visible(True)
             return
-        self.__display_filtered_waveform(filtered, sample_rate)
+        self.__display_filtered_waveform()
+        self.__display_original_waveform()
         self.__show_status_message("Band-pass filter applied")
 
-    def __display_waveform(self) -> bool:
+    def __display_original_waveform(self) -> bool:
         """Draw the waveform for the currently loaded signal."""
-        signal, sample_rate = self.__loader.get_loaded_signal()
-        if signal is None or sample_rate is None:
+        signal, self.__sample_rate = self.__loader.get_loaded_signal()
+        if signal is None or self.__sample_rate is None:
             self.__set_upper_panel_placeholder_visible(True)
             return False
 
-        figure = self.__graph_factory.build_waveform(signal, sample_rate)
-        self.__set_waveform_canvas(figure)
+        figure = self.__graph_factory.build_waveform(signal, self.__sample_rate)
+        self.__set_original_plot(figure)
         return True
 
-    def __display_dft(self) -> bool:
+    def __display_original_dft(self) -> bool:
         """Draw the DFT for the currently loaded signal."""
-        signal, sample_rate = self.__loader.get_loaded_signal()
-        if signal is None or sample_rate is None:
+        signal, self.__sample_rate = self.__loader.get_loaded_signal()
+        if signal is None or self.__sample_rate is None:
             self.__set_upper_panel_placeholder_visible(True)
             return False
 
-        figure = self.__graph_factory.build_dft(signal, sample_rate)
-        self.__set_waveform_canvas(figure)
+        figure = self.__graph_factory.build_dft(signal, self.__sample_rate)
+        self.__set_original_plot(figure)
         return True
 
-    def __set_waveform_canvas(self, figure: Figure) -> None:
+    def __display_original_spectrogram(self) -> bool:
+        """Draw the DFT for the currently loaded signal."""
+        signal, self.__sample_rate = self.__loader.get_loaded_signal()
+        if signal is None or self.__sample_rate is None:
+            self.__set_upper_panel_placeholder_visible(True)
+            return False
+
+        figure = self.__graph_factory.build_spectrogram(signal, self.__sample_rate)
+        self.__set_original_plot(figure)
+        return True
+
+    def __set_original_plot(self, figure: Figure) -> None:
         """Attach the matplotlib canvas to the upper panel."""
         if self.__upper_panel_layout is None:
             return
@@ -554,39 +578,28 @@ class MainWindow(QMainWindow):
         self.__waveform_canvas = canvas
         self.__set_upper_panel_placeholder_visible(False)
 
-    def __display_spectrogram(self) -> bool:
-        """Draw the DFT for the currently loaded signal."""
-        signal, sample_rate = self.__loader.get_loaded_signal()
-        if signal is None or sample_rate is None:
-            self.__set_upper_panel_placeholder_visible(True)
-            return False
-
-        figure = self.__graph_factory.build_spectrogram(signal, sample_rate)
-        self.__set_spectrogram_canvas(figure)
-        return True
-
-    def __set_spectrogram_canvas(self, figure: Figure) -> None:
-        """Attach the matplotlib canvas to the upper panel."""
-        if self.__upper_panel_layout is None:
-            return
-
-        if self.__waveform_canvas is not None:
-            self.__upper_panel_layout.removeWidget(self.__waveform_canvas)
-            self.__waveform_canvas.setParent(None)
-            self.__waveform_canvas.deleteLater()
-
-        canvas = FigureCanvas(figure)
-        canvas.setStyleSheet("background-color: transparent;")
-        self.__upper_panel_layout.addWidget(canvas)
-        self.__waveform_canvas = canvas
-        self.__set_upper_panel_placeholder_visible(False)
-
-    def __display_filtered_waveform(self, signal, sample_rate) -> None:
+    def __display_filtered_waveform(self) -> None:
         """Draw the waveform for the filtered signal in the lower panel."""
-        figure = self.__graph_factory.build_waveform(signal, sample_rate)
-        self.__set_filtered_waveform_canvas(figure)
+        figure = self.__graph_factory.build_waveform(
+            self.__filtered_signal, self.__sample_rate
+        )
+        self.__set_filtered_plot(figure)
 
-    def __set_filtered_waveform_canvas(self, figure: Figure) -> None:
+    def __display_filtered_dft(self) -> None:
+        """Draw the DFT for the filtered signal in the lower panel."""
+        figure = self.__graph_factory.build_dft(
+            self.__filtered_signal, self.__sample_rate
+        )
+        self.__set_filtered_plot(figure)
+
+    def __display_filtered_spectrogram(self) -> None:
+        """Draw the Spectrogram for the filtered signal in the lower panel."""
+        figure = self.__graph_factory.build_spectrogram(
+            self.__filtered_signal, self.__sample_rate
+        )
+        self.__set_filtered_plot(figure)
+
+    def __set_filtered_plot(self, figure: Figure) -> None:
         """Attach the matplotlib canvas to the lower panel."""
         if self.__lower_panel_layout is None:
             return
