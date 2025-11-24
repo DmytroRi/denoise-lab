@@ -537,7 +537,7 @@ class MainWindow(QMainWindow):
             return False
 
         figure = self.__graph_factory.build_waveform(signal, self.__sample_rate)
-        self.__set_waveform_canvas(figure)
+        self.__set_original_plot(figure)
         return True
 
     def __display_original_dft(self) -> bool:
@@ -548,24 +548,8 @@ class MainWindow(QMainWindow):
             return False
 
         figure = self.__graph_factory.build_dft(signal, self.__sample_rate)
-        self.__set_waveform_canvas(figure)
+        self.__set_original_plot(figure)
         return True
-
-    def __set_waveform_canvas(self, figure: Figure) -> None:
-        """Attach the matplotlib canvas to the upper panel."""
-        if self.__upper_panel_layout is None:
-            return
-
-        if self.__waveform_canvas is not None:
-            self.__upper_panel_layout.removeWidget(self.__waveform_canvas)
-            self.__waveform_canvas.setParent(None)
-            self.__waveform_canvas.deleteLater()
-
-        canvas = FigureCanvas(figure)
-        canvas.setStyleSheet("background-color: transparent;")
-        self.__upper_panel_layout.addWidget(canvas)
-        self.__waveform_canvas = canvas
-        self.__set_upper_panel_placeholder_visible(False)
 
     def __display_original_spectrogram(self) -> bool:
         """Draw the DFT for the currently loaded signal."""
@@ -575,10 +559,10 @@ class MainWindow(QMainWindow):
             return False
 
         figure = self.__graph_factory.build_spectrogram(signal, self.__sample_rate)
-        self.__set_spectrogram_canvas(figure)
+        self.__set_original_plot(figure)
         return True
 
-    def __set_spectrogram_canvas(self, figure: Figure) -> None:
+    def __set_original_plot(self, figure: Figure) -> None:
         """Attach the matplotlib canvas to the upper panel."""
         if self.__upper_panel_layout is None:
             return
