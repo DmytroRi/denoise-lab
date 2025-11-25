@@ -27,8 +27,9 @@ from PyQt6.QtWidgets import (
 )
 
 from src.audio.bandpass import Bandpass
+from src.audio.notch import Notch
 from src.audio.visualizer import AudioGraphFactory
-from src.data_containers import BandpassWidgets
+from src.data_containers import BandpassWidgets, NotchWidgets
 from src.io import AudioFileLoader
 
 
@@ -58,6 +59,7 @@ class MainWindow(QMainWindow):
     def __init_dataclasses(self) -> None:
         """Initialize dataclasses for filters."""
         self.__bandpass = BandpassWidgets()
+        self.__notch = NotchWidgets()
 
     def show_window(self) -> None:
         """Show the window."""
@@ -273,35 +275,36 @@ class MainWindow(QMainWindow):
         notch_layout.setContentsMargins(12, 12, 12, 12)
         notch_layout.setSpacing(8)
 
-        target_frequency = QLineEdit()
-        target_frequency.setText("50")
-        target_frequency.setFixedWidth(64)
+        self.__notch.target_hz = QLineEdit()
+        self.__notch.target_hz.setText("50")
+        self.__notch.target_hz.setFixedWidth(64)
         notch_layout.addRow(
             QLabel("Target Frequency (Hz)"),
-            _right_aligned(target_frequency),
+            _right_aligned(self.__notch.target_hz),
         )
 
-        bandwidth = QLineEdit()
-        bandwidth.setText("30")
-        bandwidth.setFixedWidth(64)
+        self.__notch.bandwidth = QLineEdit()
+        self.__notch.bandwidth.setText("30")
+        self.__notch.bandwidth.setFixedWidth(64)
         notch_layout.addRow(
             QLabel("Bandwidth (Q-Factor)"),
-            _right_aligned(bandwidth),
+            _right_aligned(self.__notch.bandwidth),
         )
 
-        zero_phase = QCheckBox()
-        zero_phase.setChecked(False)
+        self.__notch.zero_phase = QCheckBox()
+        self.__notch.zero_phase.setChecked(False)
         notch_layout.addRow(
             QLabel("Zero-Phase Mode"),
-            _right_aligned(zero_phase),
+            _right_aligned(self.__notch.zero_phase),
         )
 
-        apply_button_notch = QPushButton("Apply")
-        apply_button_notch.setFixedWidth(75)
+        self.__notch.apply = QPushButton("Apply")
+        self.__notch.apply.setFixedWidth(75)
+        self.__notch.apply.clicked.connect(self.__handle_apply_notch)
 
         button_row_notch = QHBoxLayout()
         button_row_notch.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        button_row_notch.addWidget(apply_button_notch)
+        button_row_notch.addWidget(self.__notch.apply)
         notch_layout.addRow(button_row_notch)
 
         pqe_group = QGroupBox("Parametric Equalizer", left_panel)
@@ -528,6 +531,40 @@ class MainWindow(QMainWindow):
         self.__display_filtered_waveform()
         self.__display_original_waveform()
         self.__show_status_message("Band-pass filter applied")
+
+    def __handle_apply_notch(self) -> None:
+        """Apply notch filter, when the apply button is triggered."""
+        if self.__filtered_signal is not None:
+            signal = self.__filtered_signal
+        else:
+            signal, self.__sample_rate = self.__loader.get_loaded_signal()
+        if signal is None or self.__sample_rate is None:
+            self.__show_status_message("Load a signal first")
+            self.__set_lower_panel_placeholder_visible(True)
+            return
+
+        notch_filter = Notch(
+            signal,
+            self.__sample_rate,
+            self.__notch.target_hz.text(),
+            self.__notch.bandwidth.text(),
+            self.__notch.zero_phase.isChecked(),
+        )
+
+        try:
+            self.__filtered_signal = notch_filter.apply()
+        except ValueError as exc:
+            if self.__filtered_waveform_canvas is not None:
+                self.__lower_panel_layout.removeWidget(self.__filtered_waveform_canvas)
+                self.__filtered_waveform_canvas.setParent(None)
+                self.__filtered_waveform_canvas.deleteLater()
+            self.__show_status_message(str(exc))
+            self.__set_lower_panel_placeholder_visible(True)
+            return
+
+        self.__display_filtered_waveform()
+        self.__display_original_waveform()
+        self.__show_status_message("Notch filter applied")
 
     def __display_original_waveform(self) -> bool:
         """Draw the waveform for the currently loaded signal."""
