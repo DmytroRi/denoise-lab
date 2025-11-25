@@ -28,7 +28,7 @@ from PyQt6.QtWidgets import (
 
 from src.audio.bandpass import Bandpass
 from src.audio.visualizer import AudioGraphFactory
-from src.data_containers import BandpassWidgets
+from src.data_containers import BandpassWidgets, NotchWidgets
 from src.io import AudioFileLoader
 
 
@@ -58,6 +58,7 @@ class MainWindow(QMainWindow):
     def __init_dataclasses(self) -> None:
         """Initialize dataclasses for filters."""
         self.__bandpass = BandpassWidgets()
+        self.__notch = NotchWidgets()
 
     def show_window(self) -> None:
         """Show the window."""
@@ -273,35 +274,35 @@ class MainWindow(QMainWindow):
         notch_layout.setContentsMargins(12, 12, 12, 12)
         notch_layout.setSpacing(8)
 
-        target_frequency = QLineEdit()
-        target_frequency.setText("50")
-        target_frequency.setFixedWidth(64)
+        self.__notch.target_hz = QLineEdit()
+        self.__notch.target_hz.setText("50")
+        self.__notch.target_hz.setFixedWidth(64)
         notch_layout.addRow(
             QLabel("Target Frequency (Hz)"),
-            _right_aligned(target_frequency),
+            _right_aligned(self.__notch.target_hz),
         )
 
-        bandwidth = QLineEdit()
-        bandwidth.setText("30")
-        bandwidth.setFixedWidth(64)
+        self.__notch.bandwidth = QLineEdit()
+        self.__notch.bandwidth.setText("30")
+        self.__notch.bandwidth.setFixedWidth(64)
         notch_layout.addRow(
             QLabel("Bandwidth (Q-Factor)"),
-            _right_aligned(bandwidth),
+            _right_aligned(self.__notch.bandwidth),
         )
 
-        zero_phase = QCheckBox()
-        zero_phase.setChecked(False)
+        self.__notch.zero_phase = QCheckBox()
+        self.__notch.zero_phase.setChecked(False)
         notch_layout.addRow(
             QLabel("Zero-Phase Mode"),
-            _right_aligned(zero_phase),
+            _right_aligned(self.__notch.zero_phase),
         )
 
-        apply_button_notch = QPushButton("Apply")
-        apply_button_notch.setFixedWidth(75)
+        self.__notch.apply = QPushButton("Apply")
+        self.__notch.apply.setFixedWidth(75)
 
         button_row_notch = QHBoxLayout()
         button_row_notch.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        button_row_notch.addWidget(apply_button_notch)
+        button_row_notch.addWidget(self.__notch.apply)
         notch_layout.addRow(button_row_notch)
 
         pqe_group = QGroupBox("Parametric Equalizer", left_panel)

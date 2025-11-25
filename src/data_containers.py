@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Optional
 
-from PyQt6.QtWidgets import QComboBox, QLineEdit, QPushButton
+from PyQt6.QtWidgets import QCheckBox, QComboBox, QLineEdit, QPushButton
 
 
 @dataclass
@@ -14,4 +14,14 @@ class BandpassWidgets:
     min_hz: Optional[QLineEdit] | None = None
     slope: Optional[QComboBox] | None = None
     filter_type: Optional[QComboBox] | None = None
+    apply: Optional[QPushButton] | None = None
+
+
+@dataclass
+class NotchWidgets:
+    """Widgets for the notch filter."""
+
+    target_hz: Optional[QLineEdit] = None
+    bandwidth: Optional[QLineEdit] = None
+    zero_phase: Optional[QCheckBox] = None
     apply: Optional[QPushButton] | None = None
