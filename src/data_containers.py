@@ -25,3 +25,13 @@ class NotchWidgets:
     bandwidth: Optional[QLineEdit] = None
     zero_phase: Optional[QCheckBox] = None
     apply: Optional[QPushButton] | None = None
+
+
+@dataclass
+class PQEWidgets:
+    """Widgets for the ParametricEQ."""
+
+    target_hz: Optional[QLineEdit] = None
+    gain: Optional[QLineEdit] = None
+    quality: Optional[QLineEdit] = None
+    apply: Optional[QPushButton] | None = None
