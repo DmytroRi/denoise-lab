@@ -15,7 +15,7 @@ class ParametricEQ:
         gain_db: str,
         q_factor: str,
     ) -> None:
-
+        """Initialize the ParametricEQ"""
         self.__signal = signal
         self.__sample_rate = sr
         self.__target_hz = float(target_hz)
