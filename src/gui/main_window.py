@@ -405,8 +405,9 @@ class MainWindow(QMainWindow):
         apply_all_button.setFixedWidth(125)
         apply_all_button.clicked.connect(self.__handle_apply_all_filters)
 
-        reset_button = QPushButton("Reset")
+        reset_button = QPushButton("Reload signal")
         reset_button.setFixedWidth(125)
+        reset_button.clicked.connect(self.__handle_reload_signal)
 
         layout.addWidget(info_group)
         layout.addWidget(bandpass_group)
@@ -650,6 +651,16 @@ class MainWindow(QMainWindow):
         self.__handle_apply_pqe()
         self.__handle_apply_denoiser()
         self.__show_status_message("All filters applied")
+
+    def __handle_reload_signal(self) -> None:
+        """Reload signal (delete all applied filters)."""
+        self.__filtered_signal = None
+        if self.__filtered_waveform_canvas is not None:
+            self.__lower_panel_layout.removeWidget(self.__filtered_waveform_canvas)
+            self.__filtered_waveform_canvas.setParent(None)
+            self.__filtered_waveform_canvas.deleteLater()
+            self.__set_lower_panel_placeholder_visible(True)
+        self.__show_status_message("Filtered signal deleted")
 
     def __display_original_waveform(self) -> bool:
         """Draw the waveform for the currently loaded signal."""
