@@ -28,6 +28,7 @@ from PyQt6.QtWidgets import (
 
 from src.audio.bandpass import Bandpass
 from src.audio.notch import Notch
+from src.audio.pqe import ParametricEQ
 from src.audio.visualizer import AudioGraphFactory
 from src.data_containers import BandpassWidgets, NotchWidgets, PQEWidgets
 from src.io import AudioFileLoader
@@ -339,6 +340,7 @@ class MainWindow(QMainWindow):
 
         self.__pqe.apply = QPushButton("Apply")
         self.__pqe.apply.setFixedWidth(75)
+        self.__pqe.apply.clicked.connect(self.__handle_apply_pqe)
 
         button_row_pqe = QHBoxLayout()
         button_row_pqe.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -566,6 +568,40 @@ class MainWindow(QMainWindow):
         self.__display_filtered_waveform()
         self.__display_original_waveform()
         self.__show_status_message("Notch filter applied")
+
+    def __handle_apply_pqe(self) -> None:
+        """Apply notch filter, when the apply button is triggered."""
+        if self.__filtered_signal is not None:
+            signal = self.__filtered_signal
+        else:
+            signal, self.__sample_rate = self.__loader.get_loaded_signal()
+        if signal is None or self.__sample_rate is None:
+            self.__show_status_message("Load a signal first")
+            self.__set_lower_panel_placeholder_visible(True)
+            return
+
+        pqe = ParametricEQ(
+            signal,
+            self.__sample_rate,
+            self.__pqe.target_hz.text(),
+            self.__pqe.gain.text(),
+            self.__pqe.quality.text(),
+        )
+
+        try:
+            self.__filtered_signal = pqe.apply()
+        except ValueError as exc:
+            if self.__filtered_waveform_canvas is not None:
+                self.__lower_panel_layout.removeWidget(self.__filtered_waveform_canvas)
+                self.__filtered_waveform_canvas.setParent(None)
+                self.__filtered_waveform_canvas.deleteLater()
+            self.__show_status_message(str(exc))
+            self.__set_lower_panel_placeholder_visible(True)
+            return
+
+        self.__display_filtered_waveform()
+        self.__display_original_waveform()
+        self.__show_status_message("ParametricEQ applied")
 
     def __display_original_waveform(self) -> bool:
         """Draw the waveform for the currently loaded signal."""
