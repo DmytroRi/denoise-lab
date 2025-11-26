@@ -10,7 +10,6 @@ class Denoiser:
     def __init__(
         self,
         signal: np.ndarray,
-        sr: int,
         strength: str,
     ) -> None:
         """Initialize the denoiser."""

@@ -30,7 +30,12 @@ from src.audio.bandpass import Bandpass
 from src.audio.notch import Notch
 from src.audio.pqe import ParametricEQ
 from src.audio.visualizer import AudioGraphFactory
-from src.data_containers import BandpassWidgets, NotchWidgets, PQEWidgets
+from src.data_containers import (
+    BandpassWidgets,
+    DenoiserWidgets,
+    NotchWidgets,
+    PQEWidgets,
+)
 from src.io import AudioFileLoader
 
 
@@ -62,6 +67,7 @@ class MainWindow(QMainWindow):
         self.__bandpass = BandpassWidgets()
         self.__notch = NotchWidgets()
         self.__pqe = PQEWidgets()
+        self.__denoiser = DenoiserWidgets()
 
     def show_window(self) -> None:
         """Show the window."""
@@ -362,19 +368,19 @@ class MainWindow(QMainWindow):
             QSizePolicy.Policy.Fixed,
         )
 
-        strength_value_display = QLineEdit()
-        strength_value_display.setText("0")
-        strength_value_display.setFixedWidth(40)
-        strength_value_display.setReadOnly(True)
-        strength_value_display.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.__denoiser.strength = QLineEdit()
+        self.__denoiser.strength.setText("0")
+        self.__denoiser.strength.setFixedWidth(40)
+        self.__denoiser.strength.setReadOnly(True)
+        self.__denoiser.strength.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         strength.valueChanged.connect(
-            lambda value: strength_value_display.setText(str(value))
+            lambda value: self.__denoiser.strength.setText(str(value))
         )
 
         strength_row = QHBoxLayout()
         strength_row.setContentsMargins(0, 0, 0, 0)
-        strength_row.addWidget(strength_value_display)
+        strength_row.addWidget(self.__denoiser.strength)
         strength_row.addWidget(strength, stretch=1)
 
         strength_container = QWidget()
@@ -385,12 +391,12 @@ class MainWindow(QMainWindow):
             _right_aligned(strength_container),
         )
 
-        apply_button_denoiser = QPushButton("Apply")
-        apply_button_denoiser.setFixedWidth(75)
+        self.__denoiser.apply = QPushButton("Apply")
+        self.__denoiser.apply.setFixedWidth(75)
 
         button_row_denoiser = QHBoxLayout()
         button_row_denoiser.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        button_row_denoiser.addWidget(apply_button_denoiser)
+        button_row_denoiser.addWidget(self.__denoiser.apply)
         denoiser_layout.addRow(button_row_denoiser)
 
         apply_all_button = QPushButton("Apply all")
