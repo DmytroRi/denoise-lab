@@ -35,3 +35,11 @@ class PQEWidgets:
     gain: Optional[QLineEdit] = None
     quality: Optional[QLineEdit] = None
     apply: Optional[QPushButton] | None = None
+
+
+@dataclass
+class DenoiserWidgets:
+    """Widgets for the Denoiser."""
+
+    strength: Optional[QLineEdit] = None
+    apply: Optional[QPushButton] | None = None
