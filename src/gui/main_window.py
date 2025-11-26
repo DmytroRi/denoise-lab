@@ -174,7 +174,7 @@ class MainWindow(QMainWindow):
         layout = QVBoxLayout(panel)
         layout.setContentsMargins(12, 12, 12, 12)
         layout.setSpacing(0)
-        placeholder = QLabel("Apply a band-pass filter to view the waveform")
+        placeholder = QLabel("Apply a filter to view the waveform")
         placeholder.setAlignment(Qt.AlignmentFlag.AlignCenter)
         placeholder.setStyleSheet("color: #b0b0b0;")
         layout.addWidget(placeholder)
