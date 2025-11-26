@@ -29,7 +29,7 @@ from PyQt6.QtWidgets import (
 from src.audio.bandpass import Bandpass
 from src.audio.notch import Notch
 from src.audio.visualizer import AudioGraphFactory
-from src.data_containers import BandpassWidgets, NotchWidgets
+from src.data_containers import BandpassWidgets, NotchWidgets, PQEWidgets
 from src.io import AudioFileLoader
 
 
@@ -60,6 +60,7 @@ class MainWindow(QMainWindow):
         """Initialize dataclasses for filters."""
         self.__bandpass = BandpassWidgets()
         self.__notch = NotchWidgets()
+        self.__pqe = PQEWidgets()
 
     def show_window(self) -> None:
         """Show the window."""
@@ -312,36 +313,36 @@ class MainWindow(QMainWindow):
         pqe_layout.setContentsMargins(12, 12, 12, 12)
         pqe_layout.setSpacing(8)
 
-        central_frequency = QLineEdit()
-        central_frequency.setText("0")
-        central_frequency.setFixedWidth(64)
+        self.__pqe.target_hz = QLineEdit()
+        self.__pqe.target_hz.setText("0")
+        self.__pqe.target_hz.setFixedWidth(64)
         pqe_layout.addRow(
             QLabel("Target Frequency (Hz)"),
-            _right_aligned(central_frequency),
+            _right_aligned(self.__pqe.target_hz),
         )
 
-        gain = QLineEdit()
-        gain.setText("0")
-        gain.setFixedWidth(64)
+        self.__pqe.gain = QLineEdit()
+        self.__pqe.gain.setText("0")
+        self.__pqe.gain.setFixedWidth(64)
         pqe_layout.addRow(
             QLabel("Gain (dB)"),
-            _right_aligned(gain),
+            _right_aligned(self.__pqe.gain),
         )
 
-        quality = QLineEdit()
-        quality.setText("0")
-        quality.setFixedWidth(64)
+        self.__pqe.quality = QLineEdit()
+        self.__pqe.quality.setText("0")
+        self.__pqe.quality.setFixedWidth(64)
         pqe_layout.addRow(
             QLabel("Q-factor"),
-            _right_aligned(quality),
+            _right_aligned(self.__pqe.quality),
         )
 
-        apply_button_pqe = QPushButton("Apply")
-        apply_button_pqe.setFixedWidth(75)
+        self.__pqe.apply = QPushButton("Apply")
+        self.__pqe.apply.setFixedWidth(75)
 
         button_row_pqe = QHBoxLayout()
         button_row_pqe.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        button_row_pqe.addWidget(apply_button_pqe)
+        button_row_pqe.addWidget(self.__pqe.apply)
         pqe_layout.addRow(button_row_pqe)
 
         denoiser_group = QGroupBox("Denoiser", left_panel)
