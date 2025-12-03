@@ -361,9 +361,9 @@ class MainWindow(QMainWindow):
         denoiser_layout.setSpacing(8)
 
         strength = QSlider(orientation=Qt.Orientation.Horizontal)
-        strength.setRange(0, 100)
+        strength.setRange(0, 15)
         strength.setTickPosition(QSlider.TickPosition.TicksBelow)
-        strength.setTickInterval(10)
+        strength.setTickInterval(3)
         strength.setValue(0)
         strength.setSizePolicy(
             QSizePolicy.Policy.Expanding,
