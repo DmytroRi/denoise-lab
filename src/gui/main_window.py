@@ -107,6 +107,7 @@ class MainWindow(QMainWindow):
         file_menu.addAction(load_file)
         save_file = QAction("&Save file", self)
         save_file.setStatusTip("Save file")
+        save_file.triggered.connect(self.__handle_save_file)
         file_menu.addAction(save_file)
         menubar.addMenu(file_menu)
 
@@ -484,6 +485,19 @@ class MainWindow(QMainWindow):
         self.__show_status_message(f"Selected file: {Path(file_path).name}")
         self.__update_signal_info()
         self.__display_original_waveform()
+
+    def __handle_save_file(self) -> None:
+        """Open a dialog to save the current filtered audio signal as a WAV file."""
+        if self.__filtered_signal is None:
+            self.__show_status_message("Filter the signal first.")
+            return
+
+        file_path, _ = QFileDialog.getSaveFileName(
+            self,
+            "Save filtered audio",
+            "",
+            "WAV Files (*.wav)",
+        )
 
     def __show_status_message(self, message: str) -> None:
         """Display a short-lived message in the status bar."""
