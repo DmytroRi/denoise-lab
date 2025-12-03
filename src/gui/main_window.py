@@ -107,6 +107,7 @@ class MainWindow(QMainWindow):
         file_menu.addAction(load_file)
         save_file = QAction("&Save file", self)
         save_file.setStatusTip("Save file")
+        save_file.triggered.connect(self.__handle_save_file)
         file_menu.addAction(save_file)
         menubar.addMenu(file_menu)
 
@@ -360,9 +361,9 @@ class MainWindow(QMainWindow):
         denoiser_layout.setSpacing(8)
 
         strength = QSlider(orientation=Qt.Orientation.Horizontal)
-        strength.setRange(0, 100)
+        strength.setRange(0, 15)
         strength.setTickPosition(QSlider.TickPosition.TicksBelow)
-        strength.setTickInterval(10)
+        strength.setTickInterval(3)
         strength.setValue(0)
         strength.setSizePolicy(
             QSizePolicy.Policy.Expanding,
@@ -484,6 +485,26 @@ class MainWindow(QMainWindow):
         self.__show_status_message(f"Selected file: {Path(file_path).name}")
         self.__update_signal_info()
         self.__display_original_waveform()
+
+    def __handle_save_file(self) -> None:
+        """Open a dialog to save the current filtered audio signal as a WAV file."""
+        if self.__filtered_signal is None:
+            self.__show_status_message("Filter the signal first.")
+            return
+
+        file_path, _ = QFileDialog.getSaveFileName(
+            self,
+            "Save filtered audio",
+            "",
+            "WAV Files (*.wav)",
+        )
+
+        if self.__loader.save(file_path, self.__filtered_signal, self.__sample_rate):
+            self.__show_status_message("The filtered signal was saved")
+        else:
+            self.__show_status_message(
+                "An unexpected error occurred, check logger for more information."
+            )
 
     def __show_status_message(self, message: str) -> None:
         """Display a short-lived message in the status bar."""

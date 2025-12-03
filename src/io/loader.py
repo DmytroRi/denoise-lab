@@ -5,6 +5,7 @@ from typing import Tuple
 
 import librosa
 import numpy as np
+import soundfile as sf
 
 
 class AudioFileLoader:
@@ -28,6 +29,25 @@ class AudioFileLoader:
             return False
         self.__calculate_signal_props()
         return True
+
+    def save(
+        self,
+        path: Path | str,
+        signal: np.ndarray,
+        sample_rate: int,
+    ) -> bool:
+        """Save the given audio file."""
+        path = Path(path)
+        try:
+            sf.write(
+                path,
+                signal,
+                sample_rate,
+            )
+            return True
+        except Exception as e:
+            print("An error occurred: %s", e)
+            return False
 
     def get_signal_props(
         self,
