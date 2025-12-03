@@ -499,6 +499,13 @@ class MainWindow(QMainWindow):
             "WAV Files (*.wav)",
         )
 
+        if self.__loader.save(file_path, self.__filtered_signal, self.__sample_rate):
+            self.__show_status_message("The filtered signal was saved")
+        else:
+            self.__show_status_message(
+                "An unexpected error occurred, check logger for more information."
+            )
+
     def __show_status_message(self, message: str) -> None:
         """Display a short-lived message in the status bar."""
         status_bar = self.statusBar()
