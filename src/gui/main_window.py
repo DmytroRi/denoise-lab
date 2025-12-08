@@ -701,7 +701,10 @@ class MainWindow(QMainWindow):
             self.__set_upper_panel_placeholder_visible(True)
             return False
 
-        figure = self.__graph_factory.build_dft(signal, self.__sample_rate)
+        max_magnitude = self.__get_shared_dft_limit()
+        figure = self.__graph_factory.build_dft(
+            signal, self.__sample_rate, max_magnitude=max_magnitude
+        )
         self.__set_original_plot(figure)
         return True
 
@@ -712,7 +715,10 @@ class MainWindow(QMainWindow):
             self.__set_upper_panel_placeholder_visible(True)
             return False
 
-        figure = self.__graph_factory.build_spectrogram(signal, self.__sample_rate)
+        vmin, vmax = self.__get_shared_spectrogram_range()
+        figure = self.__graph_factory.build_spectrogram(
+            signal, self.__sample_rate, vmin=vmin, vmax=vmax
+        )
         self.__set_original_plot(figure)
         return True
 
@@ -741,17 +747,55 @@ class MainWindow(QMainWindow):
 
     def __display_filtered_dft(self) -> None:
         """Draw the DFT for the filtered signal in the lower panel."""
+        max_magnitude = self.__get_shared_dft_limit()
         figure = self.__graph_factory.build_dft(
-            self.__filtered_signal, self.__sample_rate
+            self.__filtered_signal,
+            self.__sample_rate,
+            max_magnitude=max_magnitude,
         )
         self.__set_filtered_plot(figure)
 
     def __display_filtered_spectrogram(self) -> None:
         """Draw the Spectrogram for the filtered signal in the lower panel."""
+        vmin, vmax = self.__get_shared_spectrogram_range()
         figure = self.__graph_factory.build_spectrogram(
-            self.__filtered_signal, self.__sample_rate
+            self.__filtered_signal, self.__sample_rate, vmin=vmin, vmax=vmax
         )
         self.__set_filtered_plot(figure)
+
+    def __get_signals_for_scaling(self) -> list[np.ndarray]:
+        """Return available signals for scaling purposes."""
+        signals: list[np.ndarray] = []
+        original_signal, _ = self.__loader.get_loaded_signal()
+        if original_signal is not None:
+            signals.append(original_signal)
+        if self.__filtered_signal is not None:
+            signals.append(self.__filtered_signal)
+        return signals
+
+    def __get_shared_dft_limit(self) -> float | None:
+        """Return a shared maximum magnitude for DFT plots if available."""
+        signals = self.__get_signals_for_scaling()
+        if not signals:
+            return None
+        return max(
+            self.__graph_factory.get_dft_magnitude(signal).max() for signal in signals
+        )
+
+    def __get_shared_spectrogram_range(self) -> tuple[float | None, float | None]:
+        """Return shared vmin/vmax values for spectrogram color scales."""
+        signals = self.__get_signals_for_scaling()
+        if not signals:
+            return (None, None)
+
+        min_values = []
+        max_values = []
+        for signal in signals:
+            spectrogram = self.__graph_factory.get_spectrogram_db(signal)
+            min_values.append(spectrogram.min())
+            max_values.append(spectrogram.max())
+
+        return (min(min_values), max(max_values))
 
     def __set_filtered_plot(self, figure: Figure) -> None:
         """Attach the matplotlib canvas to the lower panel."""
