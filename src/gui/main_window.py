@@ -690,7 +690,10 @@ class MainWindow(QMainWindow):
             self.__set_upper_panel_placeholder_visible(True)
             return False
 
-        figure = self.__graph_factory.build_waveform(signal, self.__sample_rate)
+        amplitude_range = self.__get_shared_waveform_range()
+        figure = self.__graph_factory.build_waveform(
+            signal, self.__sample_rate, amplitude_range=amplitude_range
+        )
         self.__set_original_plot(figure)
         return True
 
@@ -740,8 +743,11 @@ class MainWindow(QMainWindow):
 
     def __display_filtered_waveform(self) -> None:
         """Draw the waveform for the filtered signal in the lower panel."""
+        amplitude_range = self.__get_shared_waveform_range()
         figure = self.__graph_factory.build_waveform(
-            self.__filtered_signal, self.__sample_rate
+            self.__filtered_signal,
+            self.__sample_rate,
+            amplitude_range=amplitude_range,
         )
         self.__set_filtered_plot(figure)
 
@@ -796,6 +802,16 @@ class MainWindow(QMainWindow):
             max_values.append(spectrogram.max())
 
         return (min(min_values), max(max_values))
+
+    def __get_shared_waveform_range(self) -> tuple[float | None, float | None] | None:
+        """Return shared ymin/ymax values for waveform plots."""
+        signals = self.__get_signals_for_scaling()
+        if not signals:
+            return None
+
+        min_value = min(signal.min() for signal in signals)
+        max_value = max(signal.max() for signal in signals)
+        return (min_value, max_value)
 
     def __set_filtered_plot(self, figure: Figure) -> None:
         """Attach the matplotlib canvas to the lower panel."""

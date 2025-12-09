@@ -18,7 +18,12 @@ class AudioGraphFactory:
     frame_size: int = 2048
     hop_size: int = 512
 
-    def build_waveform(self, signal: np.ndarray, sample_rate: int) -> Figure:
+    def build_waveform(
+        self,
+        signal: np.ndarray,
+        sample_rate: int,
+        amplitude_range: tuple[float | None, float | None] | None = None,
+    ) -> Figure:
         """Return a matplotlib figure containing the waveform."""
         if signal is None or sample_rate is None:
             raise ValueError("Signal and sample rate must be provided")
@@ -27,6 +32,10 @@ class AudioGraphFactory:
         axis = figure.add_subplot(111)
         times = librosa.times_like(signal, sr=sample_rate)
         axis.plot(times, signal, color=self.foreground_color, linewidth=0.8)
+        if amplitude_range is not None and all(
+            val is not None for val in amplitude_range
+        ):
+            axis.set_ylim(*amplitude_range)
         axis.set_xlabel("Time [s]", color="white")
         axis.set_ylabel("Amplitude", color="white")
         axis.set_facecolor(self.background_color)
