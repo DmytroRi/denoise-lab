@@ -516,7 +516,7 @@ class MainWindow(QMainWindow):
         """Render the waveform when the menu action is triggered."""
         if not self.__display_original_waveform():
             self.__show_status_message("Load a signal to display its waveform")
-        if self.__filtered_signal.any():
+        if self.__filtered_signal is not None:
             self.__display_filtered_waveform()
 
     def __handle_show_dft(self) -> None:
