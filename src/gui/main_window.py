@@ -430,6 +430,19 @@ class MainWindow(QMainWindow):
         if self.__lower_panel_placeholder is not None:
             self.__lower_panel_placeholder.setVisible(visible)
 
+    def __clear_filtered_waveform_canvas(self, show_placeholder: bool = False) -> None:
+        """Detach and delete the filtered waveform canvas safely."""
+        if self.__filtered_waveform_canvas is None or self.__lower_panel_layout is None:
+            return
+
+        self.__lower_panel_layout.removeWidget(self.__filtered_waveform_canvas)
+        self.__filtered_waveform_canvas.setParent(None)
+        self.__filtered_waveform_canvas.deleteLater()
+        self.__filtered_waveform_canvas = None
+
+        if show_placeholder:
+            self.__set_lower_panel_placeholder_visible(True)
+
     def __build_footer(self) -> None:
         """Build footer for the main window."""
         status_bar = QStatusBar(self)
@@ -555,12 +568,8 @@ class MainWindow(QMainWindow):
         try:
             self.__filtered_signal = bandpass_filter.apply()
         except ValueError as exc:
-            if self.__filtered_waveform_canvas is not None:
-                self.__lower_panel_layout.removeWidget(self.__filtered_waveform_canvas)
-                self.__filtered_waveform_canvas.setParent(None)
-                self.__filtered_waveform_canvas.deleteLater()
+            self.__clear_filtered_waveform_canvas(show_placeholder=True)
             self.__show_status_message(str(exc))
-            self.__set_lower_panel_placeholder_visible(True)
             return
         self.__display_filtered_waveform()
         self.__display_original_waveform()
@@ -588,12 +597,8 @@ class MainWindow(QMainWindow):
         try:
             self.__filtered_signal = notch_filter.apply()
         except ValueError as exc:
-            if self.__filtered_waveform_canvas is not None:
-                self.__lower_panel_layout.removeWidget(self.__filtered_waveform_canvas)
-                self.__filtered_waveform_canvas.setParent(None)
-                self.__filtered_waveform_canvas.deleteLater()
+            self.__clear_filtered_waveform_canvas(show_placeholder=True)
             self.__show_status_message(str(exc))
-            self.__set_lower_panel_placeholder_visible(True)
             return
 
         self.__display_filtered_waveform()
@@ -622,12 +627,8 @@ class MainWindow(QMainWindow):
         try:
             self.__filtered_signal = pqe.apply()
         except ValueError as exc:
-            if self.__filtered_waveform_canvas is not None:
-                self.__lower_panel_layout.removeWidget(self.__filtered_waveform_canvas)
-                self.__filtered_waveform_canvas.setParent(None)
-                self.__filtered_waveform_canvas.deleteLater()
+            self.__clear_filtered_waveform_canvas(show_placeholder=True)
             self.__show_status_message(str(exc))
-            self.__set_lower_panel_placeholder_visible(True)
             return
 
         self.__display_filtered_waveform()
@@ -653,12 +654,8 @@ class MainWindow(QMainWindow):
         try:
             self.__filtered_signal = denoiser.apply()
         except ValueError as exc:
-            if self.__filtered_waveform_canvas is not None:
-                self.__lower_panel_layout.removeWidget(self.__filtered_waveform_canvas)
-                self.__filtered_waveform_canvas.setParent(None)
-                self.__filtered_waveform_canvas.deleteLater()
+            self.__clear_filtered_waveform_canvas(show_placeholder=True)
             self.__show_status_message(str(exc))
-            self.__set_lower_panel_placeholder_visible(True)
             return
 
         self.__display_filtered_waveform()
@@ -676,11 +673,7 @@ class MainWindow(QMainWindow):
     def __handle_reload_signal(self) -> None:
         """Reload signal (delete all applied filters)."""
         self.__filtered_signal = None
-        if self.__filtered_waveform_canvas is not None:
-            self.__lower_panel_layout.removeWidget(self.__filtered_waveform_canvas)
-            self.__filtered_waveform_canvas.setParent(None)
-            self.__filtered_waveform_canvas.deleteLater()
-            self.__set_lower_panel_placeholder_visible(True)
+        self.__clear_filtered_waveform_canvas(show_placeholder=True)
         self.__show_status_message("Filtered signal deleted")
 
     def __display_original_waveform(self) -> bool:
@@ -818,10 +811,7 @@ class MainWindow(QMainWindow):
         if self.__lower_panel_layout is None:
             return
 
-        if self.__filtered_waveform_canvas is not None:
-            self.__lower_panel_layout.removeWidget(self.__filtered_waveform_canvas)
-            self.__filtered_waveform_canvas.setParent(None)
-            self.__filtered_waveform_canvas.deleteLater()
+        self.__clear_filtered_waveform_canvas()
 
         canvas = FigureCanvas(figure)
         canvas.setStyleSheet("background-color: transparent;")
