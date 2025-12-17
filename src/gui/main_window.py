@@ -36,7 +36,7 @@ from src.data_containers import (
     NotchWidgets,
     PQEWidgets,
 )
-from src.gui.ui_builders import FooterBuilder
+from src.gui.ui_builders import FooterBuilder, MenuActions, MenuBarBuilder
 from src.io import AudioFileLoader
 
 
@@ -60,6 +60,7 @@ class MainWindow(QMainWindow):
         self.__upper_panel_placeholder: QLabel | None = None
         self.__lower_panel_layout: QVBoxLayout | None = None
         self.__lower_panel_placeholder: QLabel | None = None
+        self.__menu_actions: MenuActions | None = None
         self.__setup_window_basics()
         self.__build_layout()
 
@@ -92,41 +93,16 @@ class MainWindow(QMainWindow):
     def __build_layout(self) -> None:
         """Assemble the window layout."""
         self.__build_central_layout()
-        self.__build_menubar()
+        menubar_builder = MenuBarBuilder()
+        self.__menu_actions = menubar_builder.build(
+            self,
+            handle_load_file=self.__handle_load_file,
+            handle_save_file=self.__handle_save_file,
+            handle_show_waveform=self.__handle_show_waveform,
+            handle_show_dft=self.__handle_show_dft,
+            handle_show_spectrogram=self.__handle_show_spectrogram,
+        )
         FooterBuilder().build(self)
-
-    def __build_menubar(self) -> None:
-        """Build a menu bar for the window."""
-        menubar = self.menuBar()
-        menubar.setObjectName("menubar")
-
-        file_menu = QMenu("&File", self)
-        load_file = QAction("&Load file", self)
-        load_file.setStatusTip("Load file")
-        load_file.triggered.connect(self.__handle_load_file)
-        file_menu.addAction(load_file)
-        save_file = QAction("&Save file", self)
-        save_file.setStatusTip("Save file")
-        save_file.triggered.connect(self.__handle_save_file)
-        file_menu.addAction(save_file)
-        menubar.addMenu(file_menu)
-
-        menubar.addSeparator()
-
-        filter_menu = QMenu("&Filter", self)
-        self.__show_waveform_action = QAction("&Show waveform", self)
-        self.__show_waveform_action.setStatusTip("Show waveform")
-        self.__show_waveform_action.triggered.connect(self.__handle_show_waveform)
-        filter_menu.addAction(self.__show_waveform_action)
-        self.__show_dft_action = QAction("&Show DFT", self)
-        self.__show_dft_action.setStatusTip("Show DFT")
-        self.__show_dft_action.triggered.connect(self.__handle_show_dft)
-        filter_menu.addAction(self.__show_dft_action)
-        self.__show_spectrogram_action = QAction("&Show spectrogram", self)
-        self.__show_spectrogram_action.setStatusTip("Show spectrogram")
-        self.__show_spectrogram_action.triggered.connect(self.__handle_show_spectrogram)
-        filter_menu.addAction(self.__show_spectrogram_action)
-        menubar.addMenu(filter_menu)
 
     def __build_central_layout(self) -> None:
         """Create the main layout for the main window."""
