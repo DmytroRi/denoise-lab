@@ -21,7 +21,6 @@ from PyQt6.QtWidgets import (
     QPushButton,
     QSizePolicy,
     QSlider,
-    QStatusBar,
     QVBoxLayout,
     QWidget,
 )
@@ -37,6 +36,7 @@ from src.data_containers import (
     NotchWidgets,
     PQEWidgets,
 )
+from src.gui.ui_builders import FooterBuilder
 from src.io import AudioFileLoader
 
 
@@ -93,7 +93,7 @@ class MainWindow(QMainWindow):
         """Assemble the window layout."""
         self.__build_central_layout()
         self.__build_menubar()
-        self.__build_footer()
+        FooterBuilder().build(self)
 
     def __build_menubar(self) -> None:
         """Build a menu bar for the window."""
@@ -442,12 +442,6 @@ class MainWindow(QMainWindow):
 
         if show_placeholder:
             self.__set_lower_panel_placeholder_visible(True)
-
-    def __build_footer(self) -> None:
-        """Build footer for the main window."""
-        status_bar = QStatusBar(self)
-        status_bar.setObjectName("status_bar")
-        self.setStatusBar(status_bar)
 
     def __apply_style_palette(self) -> None:
         """Apply a gray color palette to the layout placeholders."""
