@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Literal
 
 import numpy as np
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
@@ -406,89 +407,27 @@ class MainWindow(QMainWindow):
 
     def __display_original_waveform(self) -> bool:
         """Draw the waveform for the currently loaded signal."""
-        signal, self.__sample_rate = self.__loader.get_loaded_signal()
-        if signal is None or self.__sample_rate is None:
-            self.__set_upper_panel_placeholder_visible(True)
-            return False
-
-        amplitude_range = self.__get_shared_waveform_range()
-        figure = self.__graph_factory.build_waveform(
-            signal, self.__sample_rate, amplitude_range=amplitude_range
-        )
-        self.__set_original_plot(figure)
-        return True
+        return self.__display_plot(target="original", plot_type="waveform")
 
     def __display_original_dft(self) -> bool:
         """Draw the DFT for the currently loaded signal."""
-        signal, self.__sample_rate = self.__loader.get_loaded_signal()
-        if signal is None or self.__sample_rate is None:
-            self.__set_upper_panel_placeholder_visible(True)
-            return False
-
-        max_magnitude = self.__get_shared_dft_limit()
-        figure = self.__graph_factory.build_dft(
-            signal, self.__sample_rate, max_magnitude=max_magnitude
-        )
-        self.__set_original_plot(figure)
-        return True
+        return self.__display_plot(target="original", plot_type="dft")
 
     def __display_original_spectrogram(self) -> bool:
-        """Draw the DFT for the currently loaded signal."""
-        signal, self.__sample_rate = self.__loader.get_loaded_signal()
-        if signal is None or self.__sample_rate is None:
-            self.__set_upper_panel_placeholder_visible(True)
-            return False
+        """Draw the spectrogram for the currently loaded signal."""
+        return self.__display_plot(target="original", plot_type="spectrogram")
 
-        vmin, vmax = self.__get_shared_spectrogram_range()
-        figure = self.__graph_factory.build_spectrogram(
-            signal, self.__sample_rate, vmin=vmin, vmax=vmax
-        )
-        self.__set_original_plot(figure)
-        return True
-
-    def __set_original_plot(self, figure: Figure) -> None:
-        """Attach the matplotlib canvas to the upper panel."""
-        if self.__upper_panel is None:
-            return
-
-        if self.__waveform_canvas is not None:
-            self.__upper_panel.layout.removeWidget(self.__waveform_canvas)
-            self.__waveform_canvas.setParent(None)
-            self.__waveform_canvas.deleteLater()
-
-        canvas = FigureCanvas(figure)
-        canvas.setStyleSheet("background-color: transparent;")
-        self.__upper_panel.layout.addWidget(canvas)
-        self.__waveform_canvas = canvas
-        self.__set_upper_panel_placeholder_visible(False)
-
-    def __display_filtered_waveform(self) -> None:
+    def __display_filtered_waveform(self) -> bool:
         """Draw the waveform for the filtered signal in the lower panel."""
-        amplitude_range = self.__get_shared_waveform_range()
-        figure = self.__graph_factory.build_waveform(
-            self.__filtered_signal,
-            self.__sample_rate,
-            amplitude_range=amplitude_range,
-        )
-        self.__set_filtered_plot(figure)
+        return self.__display_plot(target="filtered", plot_type="waveform")
 
-    def __display_filtered_dft(self) -> None:
+    def __display_filtered_dft(self) -> bool:
         """Draw the DFT for the filtered signal in the lower panel."""
-        max_magnitude = self.__get_shared_dft_limit()
-        figure = self.__graph_factory.build_dft(
-            self.__filtered_signal,
-            self.__sample_rate,
-            max_magnitude=max_magnitude,
-        )
-        self.__set_filtered_plot(figure)
+        return self.__display_plot(target="filtered", plot_type="dft")
 
-    def __display_filtered_spectrogram(self) -> None:
-        """Draw the Spectrogram for the filtered signal in the lower panel."""
-        vmin, vmax = self.__get_shared_spectrogram_range()
-        figure = self.__graph_factory.build_spectrogram(
-            self.__filtered_signal, self.__sample_rate, vmin=vmin, vmax=vmax
-        )
-        self.__set_filtered_plot(figure)
+    def __display_filtered_spectrogram(self) -> bool:
+        """Draw the spectrogram for the filtered signal in the lower panel."""
+        return self.__display_plot(target="filtered", plot_type="spectrogram")
 
     def __get_signals_for_scaling(self) -> list[np.ndarray]:
         """Return available signals for scaling purposes."""
@@ -534,18 +473,97 @@ class MainWindow(QMainWindow):
         max_value = max(signal.max() for signal in signals)
         return (min_value, max_value)
 
-    def __set_filtered_plot(self, figure: Figure) -> None:
-        """Attach the matplotlib canvas to the lower panel."""
-        if self.__lower_panel is None:
+    def __display_plot(
+        self,
+        *,
+        target: Literal["original", "filtered"],
+        plot_type: Literal["waveform", "dft", "spectrogram"],
+    ) -> bool:
+        """Render a plot on the requested panel and manage its canvas lifecycle."""
+        signal, sample_rate = self.__get_signal_for_target(target)
+        if signal is None or sample_rate is None:
+            self.__set_placeholder_visibility(target, True)
+            return False
+
+        figure = self.__build_plot_figure(plot_type, signal, sample_rate)
+        self.__set_plot_canvas(target, figure)
+        return True
+
+    def __get_signal_for_target(
+        self, target: Literal["original", "filtered"]
+    ) -> tuple[np.ndarray | None, int | None]:
+        """Return the appropriate signal and sample rate for a plot target."""
+        if target == "original":
+            signal, self.__sample_rate = self.__loader.get_loaded_signal()
+            return signal, self.__sample_rate
+
+        return self.__filtered_signal, self.__sample_rate
+
+    def __build_plot_figure(
+        self,
+        plot_type: Literal["waveform", "dft", "spectrogram"],
+        signal: np.ndarray,
+        sample_rate: int,
+    ) -> Figure:
+        """Construct a matplotlib figure for the given plot type."""
+        if plot_type == "waveform":
+            amplitude_range = self.__get_shared_waveform_range()
+            return self.__graph_factory.build_waveform(
+                signal, sample_rate, amplitude_range=amplitude_range
+            )
+
+        if plot_type == "dft":
+            max_magnitude = self.__get_shared_dft_limit()
+            return self.__graph_factory.build_dft(
+                signal, sample_rate, max_magnitude=max_magnitude
+            )
+
+        vmin, vmax = self.__get_shared_spectrogram_range()
+        return self.__graph_factory.build_spectrogram(
+            signal, sample_rate, vmin=vmin, vmax=vmax
+        )
+
+    def __set_plot_canvas(self, target: Literal["original", "filtered"], figure: Figure) -> None:
+        """Attach the matplotlib canvas to the requested plot panel."""
+        panel = self.__get_plot_panel(target)
+        if panel is None:
             return
 
-        self.__clear_filtered_waveform_canvas()
+        if target == "original":
+            if self.__waveform_canvas is not None:
+                panel.layout.removeWidget(self.__waveform_canvas)
+                self.__waveform_canvas.setParent(None)
+                self.__waveform_canvas.deleteLater()
+        else:
+            self.__clear_filtered_waveform_canvas()
 
         canvas = FigureCanvas(figure)
         canvas.setStyleSheet("background-color: transparent;")
-        self.__lower_panel.layout.addWidget(canvas)
-        self.__filtered_waveform_canvas = canvas
-        self.__set_lower_panel_placeholder_visible(False)
+        panel.layout.addWidget(canvas)
+        if target == "original":
+            self.__waveform_canvas = canvas
+        else:
+            self.__filtered_waveform_canvas = canvas
+        self.__set_placeholder_visibility(target, False)
+
+    def __get_plot_panel(
+        self, target: Literal["original", "filtered"]
+    ) -> PlotPanel | None:
+        """Return the target panel for a plot target."""
+        if target == "original":
+            return self.__upper_panel
+
+        return self.__lower_panel
+
+    def __set_placeholder_visibility(
+        self, target: Literal["original", "filtered"], visible: bool
+    ) -> None:
+        """Toggle placeholder visibility for the requested plot target."""
+        if target == "original":
+            self.__set_upper_panel_placeholder_visible(visible)
+            return
+
+        self.__set_lower_panel_placeholder_visible(visible)
 
     def __update_signal_info(self) -> None:
         """Refresh the signal info labels using the loader data."""
