@@ -1,0 +1,70 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/26.0.9 Chrome/128.0.6613.186 Electron/32.2.5 Safari/537.36" version="26.0.9">
+  <diagram name="Seite-1" id="a30vQn0I_pkWN9HoomMz">
+    <mxGraphModel dx="1674" dy="836" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="Sbs1bdbzS1c-KizbSIKi-1" value="" style="rounded=0;whiteSpace=wrap;html=1;container=0;" parent="1" vertex="1">
+          <mxGeometry x="20" y="40" width="790" height="510" as="geometry" />
+        </mxCell>
+        <mxCell id="Sbs1bdbzS1c-KizbSIKi-6" value="Denoise Laboratory" style="rounded=0;whiteSpace=wrap;html=1;align=left;container=0;" parent="1" vertex="1">
+          <mxGeometry x="20" y="40" width="790" height="32.67" as="geometry" />
+        </mxCell>
+        <mxCell id="Sbs1bdbzS1c-KizbSIKi-7" value="File" style="rounded=0;whiteSpace=wrap;html=1;container=0;" parent="1" vertex="1">
+          <mxGeometry x="20" y="72.66666666666666" width="45.373134328358205" height="21.777777777777775" as="geometry" />
+        </mxCell>
+        <mxCell id="Sbs1bdbzS1c-KizbSIKi-8" value="Filter" style="rounded=0;whiteSpace=wrap;html=1;container=0;" parent="1" vertex="1">
+          <mxGeometry x="65.3731343283582" y="72.66666666666666" width="45.373134328358205" height="21.777777777777775" as="geometry" />
+        </mxCell>
+        <mxCell id="Sbs1bdbzS1c-KizbSIKi-9" value="" style="rounded=1;whiteSpace=wrap;html=1;container=0;" parent="1" vertex="1">
+          <mxGeometry x="31.00328358208955" y="106.00333333333333" width="147.46268656716418" height="65.33333333333333" as="geometry" />
+        </mxCell>
+        <mxCell id="Sbs1bdbzS1c-KizbSIKi-11" value="" style="rounded=1;whiteSpace=wrap;html=1;container=0;" parent="1" vertex="1">
+          <mxGeometry x="31.34328358208955" y="266.55555555555554" width="147.46268656716418" height="65.33333333333333" as="geometry" />
+        </mxCell>
+        <mxCell id="Sbs1bdbzS1c-KizbSIKi-12" value="" style="rounded=1;whiteSpace=wrap;html=1;container=0;" parent="1" vertex="1">
+          <mxGeometry x="31" y="341" width="148.47" height="65.33" as="geometry" />
+        </mxCell>
+        <mxCell id="Sbs1bdbzS1c-KizbSIKi-14" value="Apply all" style="rounded=1;whiteSpace=wrap;html=1;container=0;" parent="1" vertex="1">
+          <mxGeometry x="33.61194029850746" y="481.7777777777777" width="68.05970149253731" height="21.777777777777775" as="geometry" />
+        </mxCell>
+        <mxCell id="Sbs1bdbzS1c-KizbSIKi-15" value="Reset" style="rounded=1;whiteSpace=wrap;html=1;container=0;" parent="1" vertex="1">
+          <mxGeometry x="33.61194029850746" y="513.4444444444445" width="68.05970149253731" height="21.777777777777775" as="geometry" />
+        </mxCell>
+        <mxCell id="Sbs1bdbzS1c-KizbSIKi-24" value="Signal information" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" parent="1" vertex="1">
+          <mxGeometry x="33" y="109" width="106" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="Sbs1bdbzS1c-KizbSIKi-26" value="Notch Filter" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" parent="1" vertex="1">
+          <mxGeometry x="16.340000000000003" y="270" width="106" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="Sbs1bdbzS1c-KizbSIKi-27" value="Parametric Equalizer" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" parent="1" vertex="1">
+          <mxGeometry x="35.06" y="344" width="118.94" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="Sbs1bdbzS1c-KizbSIKi-10" value="" style="rounded=1;whiteSpace=wrap;html=1;container=0;" parent="1" vertex="1">
+          <mxGeometry x="31.34" y="180.44" width="147.46" height="75.56" as="geometry" />
+        </mxCell>
+        <mxCell id="Sbs1bdbzS1c-KizbSIKi-25" value="Band-Pass Filter" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" parent="1" vertex="1">
+          <mxGeometry x="29" y="184" width="106" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="Sbs1bdbzS1c-KizbSIKi-32" value="" style="rounded=1;whiteSpace=wrap;html=1;container=0;" parent="1" vertex="1">
+          <mxGeometry x="31" y="417" width="148.47" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="Sbs1bdbzS1c-KizbSIKi-34" value="Denoiser" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" parent="1" vertex="1">
+          <mxGeometry x="3.3999999999999986" y="420" width="118.94" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="Sbs1bdbzS1c-KizbSIKi-35" value="" style="endArrow=none;html=1;rounded=0;entryX=0.25;entryY=1;entryDx=0;entryDy=0;exitX=0.25;exitY=1;exitDx=0;exitDy=0;" parent="1" edge="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="191.5" y="550" as="sourcePoint" />
+            <mxPoint x="191.49999999999864" y="72.66999999999996" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Sbs1bdbzS1c-KizbSIKi-36" value="" style="endArrow=none;html=1;rounded=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" parent="1" edge="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="192" y="311" as="sourcePoint" />
+            <mxPoint x="810" y="311" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
