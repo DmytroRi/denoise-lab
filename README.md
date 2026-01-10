@@ -30,10 +30,6 @@ The diagram below summarizes the core functionality of **denoise-lab** and the i
 ---
 ## Requirements
 
-- Python 3.10 or newer
-- A working C/C++ build toolchain (required by some scientific dependencies)
-- Optional: `virtualenv` or `venv` for isolating dependencies
-
 All Python dependencies are listed in [`requirements.txt`](requirements.txt).
 
 ## Getting Started
