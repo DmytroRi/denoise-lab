@@ -30,10 +30,6 @@ The diagram below summarizes the core functionality of **denoise-lab** and the i
 ---
 ## Requirements
 
-- Python 3.10 or newer
-- A working C/C++ build toolchain (required by some scientific dependencies)
-- Optional: `virtualenv` or `venv` for isolating dependencies
-
 All Python dependencies are listed in [`requirements.txt`](requirements.txt).
 
 ## Getting Started
@@ -59,7 +55,7 @@ python -m src.main
 
 Within the app you can:
 
-1. Use **File → Open** to load a `.wav` file.
+1. Use **File → Load file** to load a `.wav` file.
 2. Inspect the waveform, DFT, and spectrogram visualizations.
 3. Apply filters (bandpass, notch, denoiser, parametric EQ) and listen to the result by exporting to a new `.wav` file.
 
@@ -80,5 +76,3 @@ pytest
 - `tests/` — unit tests covering filter behaviour and audio file handling.
 
 ---
-
-Enjoy exploring and denoising your audio signals!
