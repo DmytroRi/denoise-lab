@@ -50,7 +50,7 @@ pip install -r requirements.txt
 Launch the GUI from the project root:
 
 ```bash
-python -m src.main
+python -m denoise_lab.main
 ```
 
 Within the app you can:
