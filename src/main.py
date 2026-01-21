@@ -15,14 +15,8 @@
 """
 
 import logging
-import sys
-from pathlib import Path
 
-# To Do: find a solid solution
-if __package__ is None or __package__ == "":  # pragma: no cover - runtime import fix
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from src.gui import MainWindow, QApplication
+from denoise_lab.gui import MainWindow, QApplication
 
 logger = logging.getLogger(__name__)
 

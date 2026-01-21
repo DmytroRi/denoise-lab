@@ -22,7 +22,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from src.data_containers import (
+from denoise_lab.data_containers import (
     BandpassWidgets,
     DenoiserWidgets,
     NotchWidgets,

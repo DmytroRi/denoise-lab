@@ -10,11 +10,11 @@ import soundfile as sf
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 
-from src.audio.bandpass import Bandpass
-from src.audio.denoiser import Denoiser
-from src.audio.notch import Notch
-from src.audio.pqe import ParametricEQ
-from src.io.loader import AudioFileLoader
+from src.denoise_lab.audio.bandpass import Bandpass
+from src.denoise_lab.audio.denoiser import Denoiser
+from src.denoise_lab.audio.notch import Notch
+from src.denoise_lab.audio.pqe import ParametricEQ
+from src.denoise_lab.io.loader import AudioFileLoader
 
 
 def generate_sine(

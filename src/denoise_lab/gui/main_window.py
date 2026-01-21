@@ -16,18 +16,18 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from src.audio.bandpass import Bandpass
-from src.audio.denoiser import Denoiser
-from src.audio.notch import Notch
-from src.audio.pqe import ParametricEQ
-from src.audio.visualizer import AudioGraphFactory
-from src.data_containers import (
+from denoise_lab.audio.bandpass import Bandpass
+from denoise_lab.audio.denoiser import Denoiser
+from denoise_lab.audio.notch import Notch
+from denoise_lab.audio.pqe import ParametricEQ
+from denoise_lab.audio.visualizer import AudioGraphFactory
+from denoise_lab.data_containers import (
     BandpassWidgets,
     DenoiserWidgets,
     NotchWidgets,
     PQEWidgets,
 )
-from src.gui.ui_builders import (
+from denoise_lab.gui.ui_builders import (
     ControlPanel,
     ControlPanelBuilder,
     FooterBuilder,
@@ -36,7 +36,7 @@ from src.gui.ui_builders import (
     PlotPanel,
     PlotPanelBuilder,
 )
-from src.io import AudioFileLoader
+from denoise_lab.io import AudioFileLoader
 
 
 class MainWindow(QMainWindow):
@@ -523,7 +523,9 @@ class MainWindow(QMainWindow):
             signal, sample_rate, vmin=vmin, vmax=vmax
         )
 
-    def __set_plot_canvas(self, target: Literal["original", "filtered"], figure: Figure) -> None:
+    def __set_plot_canvas(
+        self, target: Literal["original", "filtered"], figure: Figure
+    ) -> None:
         """Attach the matplotlib canvas to the requested plot panel."""
         panel = self.__get_plot_panel(target)
         if panel is None:
